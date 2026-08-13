@@ -1,46 +1,42 @@
-import type { status, translations } from "./shared";
-import type { TagListItemWithinEquipment } from "./tag";
+import type { AiTrainingFlagTypes, StatusTypes, TagTypeTypes, TranslationResponse } from "@/api/types"
 
 
-// Get equipment info
-export interface EquipmentInfo {
-    id: string;
-    categoryId: string;
-    categoryName: string;
-    displayName: string;
-    equipmentCode: string;
-    imageUri: string;
-    description: string;
-    status: status;
-    createdAt: string;
-    updatedAt: string;
-    tags?: TagListItemWithinEquipment[]
-    translations?: translations[];
-}
-
-// Get list
-export interface EquipmentListItem {
-    id: string,
-    categoryId: string,
-    name: string,
-    categoryName: string,
-    equipmentCode: string,
-    imageUri: string,
-    description: string,
-    status: status,
-    createdAt: string,
+export interface EquipmentItem {
+    id: string
+    categoryId: string
+    name: string
+    categoryName: string
+    equipmentCode: string
+    imageUri: string
+    description: string
+    status: StatusTypes
+    createdAt: string
     updatedAt: string
 }
 
-
-// Create equipment
-export interface CreateEquipmentPayload {
-    translations: translations[];
-    equipmentCode: string;
-    imageBase64: string;
-    status: status;
-    equipmentCategoryId: string;
+export interface EquipmentUpdateRequest {
+    translations: TranslationResponse[]
+    equipmentCode: string
+    imageBase64: string
+    status: StatusTypes
 }
 
-// Update equipment
-export type UpdateEquipmentPayload = Partial<CreateEquipmentPayload>;
+export interface EquipmentAddRequest extends EquipmentUpdateRequest {
+    equipmentCategoryId: string
+}
+
+export interface EquipmentDetail extends EquipmentItem {
+    tags: TagItem[]
+    translations: TranslationResponse[]
+}
+
+export interface TagItem {
+    id: string
+    name: string
+    nodeName: string
+    tagType: TagTypeTypes
+    aiTraining: AiTrainingFlagTypes
+    status: StatusTypes
+    createdAt: string
+    updatedAt: string
+}

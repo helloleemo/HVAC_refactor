@@ -1,144 +1,107 @@
-import type { aiTraining, status, tagType, translations } from "./shared";
-import type { scheduledTask } from "./schedule";
-import type { connectionConfig } from "./source";
+import type {
+    AiTrainingFlagTypes,
+    DataTypeTypes,
+    ProtocolTypeTypes,
+    SourceTypeTypes,
+    StatusTypes,
+    TagTypeTypes,
+    TranslationResponse,
+} from "./shared";
 
-
-/**
- * -----------------------
- * Tags from our system
- * -----------------------
- */
-
-// tag list item
-export interface TagListItem {
+export interface TagItem {
     id: string;
-    tagType: tagType;
-    aiTraining: aiTraining;
+    tagType: TagTypeTypes;
+    aiTraining: AiTrainingFlagTypes;
     displayName: string;
     unit: string;
-    status: status;
+    status: StatusTypes;
     createdAt: string;
     updatedAt: string;
 }
 
-export type TagListItemWithinEquipment =
-    Pick<TagInfo, 'id' | 'tagType' | 'aiTraining' | 'status' | 'createdAt' | 'updatedAt'> & {
-        nodeName: string | null | undefined;
-        name: string;
-    }
+export interface TagScheduledTaskSummary {
+    id: string;
+    taskName: string;
+    cronExpression: string;
+    status: StatusTypes;
+}
 
-// get tag info
-export interface TagInfo {
+export interface TagConnectionConfigSummary {
+    id: string;
+    configName: string;
+    sourceType: SourceTypeTypes;
+    protocolType: ProtocolTypeTypes;
+    status: StatusTypes;
+}
+
+export interface TagDetail extends TagItem {
     scheduledTaskId: string;
     tagPath: string;
-    tagType: tagType;
+    formula: string;
+    formulaTags: string;
+    formulaTagLookup: string;
+    metadata: string;
+    translations: TranslationResponse[];
+    scheduledTask: TagScheduledTaskSummary;
+    connectionConfig: TagConnectionConfigSummary;
+}
+
+export interface TagBaseRequest {
+    scheduledTaskId: string;
+    tagPath: string;
+    tagType: TagTypeTypes;
     formula: string;
     formulaTags: string;
     formulaTagLookup: string;
     metadata: string;
     unit: string;
-    aiTraining: aiTraining;
-    status: status;
-    translations: translations[],
-    id: string;
-    displayName: string;
-    createdAt: string;
-    updatedAt: string;
-    scheduledTask: scheduledTask,
-    connectionConfig: connectionConfig
+    aiTraining: AiTrainingFlagTypes;
+    status: StatusTypes;
+    translations: TranslationResponse[];
 }
 
-// create atg
-export interface createTagDto {
-    scheduledTaskId: string,
-    tagPath: string,
-    tagType: tagType,
-    formula: string,
-    formulaTags: string,
-    formulaTagLookup: Record<string, string> | string,
-    metadata: string,
-    unit: string,
-    aiTraining: aiTraining,
-    status: status,
-    translations: translations[],
-    equipmentId: string
+export interface TagAddRequest extends TagBaseRequest {
+    equipmentId: string;
 }
 
-// update tag
-export type updateTagDto = Omit<Partial<createTagDto>, 'equipmentId'>;
+export interface TagUpdateRequest extends TagBaseRequest { }
 
-
-// get historical value of tag
-export interface TagRangeValue {
+export interface TagValueLatestRequest {
     tagIds: string[];
+}
+
+export interface TagValueRecord {
+    dataType: DataTypeTypes;
+    numericValue: number | null;
+    stringValue: string | null;
+    arrayValue: string | null;
+    unit: string;
+    time: string;
+    dataTagId?: string;
+}
+
+export interface TagValueLatestResponseItem extends TagValueRecord {
+    dataTagId: string;
+}
+
+export interface TagValueRangeRequest extends TagValueLatestRequest {
     startTime: string;
     endTime: string;
 }
-export interface TagRangeValueResponseItem {
+
+export interface TagValueRangeResponseItem {
     dataTagId: string;
-    values: TagRangeValueResponseItemValue[]
+    values: TagValueRecord[];
 }
 
-type TagRangeValueResponseItemValue = {
-    dataType: number;
-    numericValue: number;
-    stringValue: string;
-    arrayValue: string;
-    unit: string;
-    time: string;
-}
-
-// get last value of tag
-export type TagCurrentValuePayload = Pick<TagRangeValue, 'tagIds'>;
-export interface TagCurrentValueResponseItem {
-    dataType: string;
-    numericValue: number | null;
-    stringValue: string | null;
-    arrayValue: string
-    unit: string
-    time: string
-    dataTagId: string
-}
-
-
-
-
-
-// Validate formula
-export interface ValidateFormula {
-    formula: string;
-    formulaTags: formulaTagsType[];
-}
-
-type formulaTagsType = {
+export interface TagFormulaTagValue {
     tag: string;
     value: number;
 }
 
-/**
- * -----------------------
- * Tags from VT
- * -----------------------
- */
-
-export interface VtTag {
-    name: string;
-    description: string;
-    type: string;
+export interface TagValidateFormulaRequest {
+    formula: string;
+    formulaTags: TagFormulaTagValue[];
 }
 
-export interface VtTagListParams {
-    connectionConfigId: string;
-}
 
-export interface VtCurrentValueParams {
-    connectionConfigId: string;
-    tags: string[];
-}
-
-export interface VtCurrentValue {
-    tagName: string;
-    timestamp: string | null;
-    value: string | number | boolean | null;
-    message?: string;
-}

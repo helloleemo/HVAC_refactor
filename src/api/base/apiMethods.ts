@@ -16,6 +16,10 @@ const createHeaders = (includeJsonContentType = true) => {
         headers.append("Authorization", `Bearer ${bearer}`);
     }
 
+    // en-US, zh-TW, zh-CN, th-TH, ja-JP, vi-VN
+    const language = localStorage.getItem("language") || "en-US";
+    headers.append("Accept-Language", language);
+
     return headers;
 }
 
@@ -34,6 +38,7 @@ const handleResponse = async<T>(res: Response) => {
         throw new Error(error.message || "An error occurred");
     }
 }
+
 
 // GET
 const GET = async<T>({ endpoint, query }: GetParams) => {

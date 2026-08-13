@@ -2,6 +2,7 @@
 interface ApiResponse<T> {
     success: boolean;
     message: string;
+    statusCode: string;
     data: T;
 }
 
@@ -28,4 +29,10 @@ interface DeleteParams {
     query?: Record<string, any>;
 }
 
-export type { ApiResponse, GetParams, PutParams, PostParams, DeleteParams };
+
+interface PaginationParams {
+    page: number;
+    pageSize: number;
+}
+
+export type { ApiResponse, GetParams, PutParams, PostParams, DeleteParams, PaginationParams };

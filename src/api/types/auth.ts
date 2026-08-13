@@ -8,6 +8,10 @@ export interface LoginRequest {
     password: string;
 }
 
+export interface RefreshTokenRequest {
+    refreshToken: string;
+}
+
 export interface LoginResponse {
     code: string;
     accessToken: string;
@@ -15,3 +19,11 @@ export interface LoginResponse {
     tokenType: string;
     userName: string;
 }
+
+export interface AuthSession {
+    accessToken: string;
+    refreshToken: string;
+    tokenType: string;
+    userName: string;
+}
+
