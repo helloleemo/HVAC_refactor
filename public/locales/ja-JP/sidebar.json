@@ -1,0 +1,31 @@
+{
+    "basicSettings": {
+        "basicSettings": "基本設定",
+        "scheduleManagement": "スキャンレート管理",
+        "sourceManagement": "ソース管理",
+        "equipmentTypeManagement": "機器の種類の管理",
+        "equipmentManagement": "設備管理",
+        "tagManagement": "タグ管理"
+    },
+    "chillerStationOverview": {
+        "chillerStationOverview": "チラーステーションの概要",
+        "chillerParameter": "チラーパラメータ効率レポート",
+        "equipmentEfficiency": "設備効率レポート",
+        "operationFault": "操作障害記録"
+    },
+    "equipmentModelTraining": {
+        "equipmentModelTraining": "機器モデルのトレーニング",
+        "list": "装備モデルトレーニングリスト",
+        "new": "新しい機器モデル"
+    },
+    "energySavingAnalysis": {
+        "energySavingAnalysis": "省エネ分析",
+        "demandForecast": "需要予測モデルの設定",
+        "controlStrategy": "制御戦略リスト",
+        "historicalCommands": "過去の省エネコマンド"
+    },
+    "efficiencyOptimization": {
+        "efficiencyOptimization": "効率最適化のモックアップ",
+        "faultSettings": "動作障害設定"
+    }
+}

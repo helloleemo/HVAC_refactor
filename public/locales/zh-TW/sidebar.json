@@ -1,0 +1,31 @@
+{
+    "basicSettings": {
+        "basicSettings": "基本設定",
+        "scheduleManagement": "掃描頻率管理",
+        "sourceManagement": "來源管理",
+        "equipmentTypeManagement": "設備類型管理",
+        "equipmentManagement": "設備管理",
+        "tagManagement": "點位瀏覽及管理"
+    },
+    "chillerStationOverview": {
+        "chillerStationOverview": "冷站總攬",
+        "chillerParameter": "冷機參數效率報表",
+        "equipmentEfficiency": "設備效率報表",
+        "operationFault": "操作故障記錄"
+    },
+    "equipmentModelTraining": {
+        "equipmentModelTraining": "設備模型訓練",
+        "list": "設備模型列表",
+        "new": "新增模型"
+    },
+    "energySavingAnalysis": {
+        "energySavingAnalysis": "節能分析自動調節",
+        "demandForecast": "需量預測模型設定",
+        "controlStrategy": "控制策略列表",
+        "historicalCommands": "歷史節能調節指令查看"
+    },
+    "efficiencyOptimization": {
+        "efficiencyOptimization": "效率優化模擬",
+        "faultSettings": "故障與運行異常警報設定"
+    }
+}

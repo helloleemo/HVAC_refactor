@@ -1,0 +1,31 @@
+{
+    "basicSettings": {
+        "basicSettings": "基本设定",
+        "scheduleManagement": "扫描频率管理",
+        "sourceManagement": "来源管理",
+        "equipmentTypeManagement": "设备类型管理",
+        "equipmentManagement": "设备管理",
+        "tagManagement": "点位浏览及管理"
+    },
+    "chillerStationOverview": {
+        "chillerStationOverview": "冷水机组概览",
+        "chillerParameter": "冷水机组参数效率报告",
+        "equipmentEfficiency": "设备效率报告",
+        "operationFault": "操作故障记录"
+    },
+    "equipmentModelTraining": {
+        "equipmentModelTraining": "设备模型训练",
+        "list": "设备模型列表",
+        "new": "新增模型"
+    },
+    "energySavingAnalysis": {
+        "energySavingAnalysis": "节能分析自动调节",
+        "demandForecast": "需求预测模型设定",
+        "controlStrategy": "控制策略列表",
+        "historicalCommands": "历史节能指令"
+    },
+    "efficiencyOptimization": {
+        "efficiencyOptimization": "效率优化模拟",
+        "faultSettings": "故障与运行异常警报设定"
+    }
+}

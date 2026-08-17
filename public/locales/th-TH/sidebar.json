@@ -1,0 +1,31 @@
+{
+    "basicSettings": {
+        "basicSettings": "การตั้งค่าพื้นฐาน",
+        "scheduleManagement": "การจัดการอัตราการสแกน",
+        "sourceManagement": "การจัดการแหล่งที่มา",
+        "equipmentTypeManagement": "การจัดการประเภทอุปกรณ์",
+        "equipmentManagement": "การจัดการอุปกรณ์",
+        "tagManagement": "การจัดการแท็ก"
+    },
+    "chillerStationOverview": {
+        "chillerStationOverview": "ภาพรวมสถานีทำความเย็น",
+        "chillerParameter": "รายงานประสิทธิภาพของพารามิเตอร์เครื่องทำความเย็น",
+        "equipmentEfficiency": "รายงานประสิทธิภาพของอุปกรณ์",
+        "operationFault": "บันทึกข้อผิดพลาดในการดำเนินงาน"
+    },
+    "equipmentModelTraining": {
+        "equipmentModelTraining": "การฝึกอบรมโมเดลอุปกรณ์",
+        "list": "รายการฝึกอบรมโมเดลอุปกรณ์",
+        "new": "โมเดลอุปกรณ์ใหม่"
+    },
+    "energySavingAnalysis": {
+        "energySavingAnalysis": "การวิเคราะห์การประหยัดพลังงาน",
+        "demandForecast": "การตั้งค่าแบบจำลองการคาดการณ์ความต้องการ",
+        "controlStrategy": "รายการกลยุทธ์การควบคุม",
+        "historicalCommands": "คำสั่งการประหยัดพลังงานในอดีต"
+    },
+    "efficiencyOptimization": {
+        "efficiencyOptimization": "การจำลองการเพิ่มประสิทธิภาพ",
+        "faultSettings": "การตั้งค่าการทำงานผิดพลาด"
+    }
+}

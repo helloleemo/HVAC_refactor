@@ -1,0 +1,31 @@
+{
+    "basicSettings": {
+        "basicSettings": "Cài đặt cơ bản",
+        "scheduleManagement": "Quản lý tốc độ quét",
+        "sourceManagement": "Quản lý nguồn",
+        "equipmentTypeManagement": "Quản lý loại thiết bị",
+        "equipmentManagement": "Quản lý thiết bị",
+        "tagManagement": "Quản lý thẻ"
+    },
+    "chillerStationOverview": {
+        "chillerStationOverview": "Tổng quan về trạm làm lạnh",
+        "chillerParameter": "Báo cáo hiệu quả thông số máy làm lạnh",
+        "equipmentEfficiency": "Báo cáo hiệu quả thiết bị",
+        "operationFault": "Bản ghi lỗi vận hành"
+    },
+    "equipmentModelTraining": {
+        "equipmentModelTraining": "Đào tạo mô hình thiết bị",
+        "list": "Danh sách đào tạo mô hình thiết bị",
+        "new": "Mẫu thiết bị mới"
+    },
+    "energySavingAnalysis": {
+        "energySavingAnalysis": "Phân tích tiết kiệm năng lượng",
+        "demandForecast": "Cài đặt mô hình dự báo nhu cầu",
+        "controlStrategy": "Danh sách chiến lược kiểm soát",
+        "historicalCommands": "Lệnh tiết kiệm năng lượng lịch sử"
+    },
+    "efficiencyOptimization": {
+        "efficiencyOptimization": "Mô hình tối ưu hóa hiệu quả",
+        "faultSettings": "Cài đặt lỗi vận hành"
+    }
+}

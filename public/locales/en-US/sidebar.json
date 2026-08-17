@@ -1,0 +1,31 @@
+{
+    "basicSettings": {
+        "basicSettings": "Basic Settings",
+        "scheduleManagement": "Scan Rate Management",
+        "sourceManagement": "Source Management",
+        "equipmentTypeManagement": "Equipment Type Management",
+        "equipmentManagement": "Equipment Management",
+        "tagManagement": "Site Browsing and Management"
+    },
+    "chillerStationOverview": {
+        "chillerStationOverview": "Chiller Station Overview",
+        "chillerParameter": "Chiller Parameter Efficiency Report",
+        "equipmentEfficiency": "Equipment Efficiency Report",
+        "operationFault": "Operation Fault Record"
+    },
+    "equipmentModelTraining": {
+        "equipmentModelTraining": "Equipment Model Training",
+        "list": "Equipment Model List",
+        "new": "New Model"
+    },
+    "energySavingAnalysis": {
+        "energySavingAnalysis": "Energy Saving Analysis & Auto Adjustment",
+        "demandForecast": "Demand Forecast Model Settings",
+        "controlStrategy": "Control Strategy List",
+        "historicalCommands": "Historical Energy Saving Commands"
+    },
+    "efficiencyOptimization": {
+        "efficiencyOptimization": "Efficiency Optimization Simulation",
+        "faultSettings": "Fault & Operation Anomaly Alarm Settings"
+    }
+}
