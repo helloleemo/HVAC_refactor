@@ -6,6 +6,17 @@ interface ApiResponse<T> {
     data: T;
 }
 
+// API Error
+class ApiError extends Error {
+    status?: number;
+
+    constructor(message: string, status?: number) {
+        super(message);
+        this.name = "ApiError";
+        this.status = status;
+    }
+}
+
 // API Methods Parameters
 interface GetParams {
     endpoint: string;
@@ -36,3 +47,4 @@ interface PaginationParams {
 }
 
 export type { ApiResponse, GetParams, PutParams, PostParams, DeleteParams, PaginationParams };
+export { ApiError };

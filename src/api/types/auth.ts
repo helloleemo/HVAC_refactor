@@ -12,6 +12,12 @@ export interface RefreshTokenRequest {
     refreshToken: string;
 }
 
+export interface RefreshTokenResponse {
+    accessToken: string;
+    refreshToken: string;
+    tokenType: string;
+}
+
 export interface LoginResponse {
     code: string;
     accessToken: string;
