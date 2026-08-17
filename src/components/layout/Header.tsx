@@ -6,6 +6,7 @@ import Container from "@mui/material/Container";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import DateNow from "./DateNow";
+import HierarchyOptions from "./HierarchyOptions";
 import InformationDialog from "@/components/InformationDialog";
 import {
     N36x36Notification,
@@ -82,6 +83,8 @@ function Header() {
                                 HVAC Platform
                             </Typography>
                         </Box>
+                        {/* Hierachy menu */}
+                        <HierarchyOptions />
 
                         <Box sx={{ ml: "auto", display: "flex", alignItems: "center", gap: 1 }}>
                             <Typography sx={{

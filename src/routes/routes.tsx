@@ -1,7 +1,8 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter, Navigate, type RouteObject } from "react-router-dom";
 import PATHS from "./paths";
 import Index from "@/pages/Index";
 import OverviewPage from "@/pages/OverviewPage";
+import NoAccessPage from "@/pages/NoAccessPage";
 import BasicSettingsScheduleManagementPage from "@/pages/menu/BasicSettingsScheduleManagementPage";
 import BasicSettingsSourceManagementPage from "@/pages/menu/BasicSettingsSourceManagementPage";
 import BasicSettingsEquipmentTypeManagementPage from "@/pages/menu/BasicSettingsEquipmentTypeManagementPage";
@@ -19,6 +20,73 @@ import FaultSettingsPage from "@/pages/menu/FaultSettingsPage";
 import { LoginPage } from "@/pages/$login/LoginPage";
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
+
+// Pages whose content is scoped to a 方案 (scheme/org). Each entry is also
+// registered with a leading `:orgId` segment so the currently selected
+// hierarchy id can stay in the URL no matter which sidebar item is clicked.
+const orgScopedRoutes: RouteObject[] = [
+    {
+        path: `${PATHS.basicSettings}/${PATHS.scheduleManagement}`,
+        element: <BasicSettingsScheduleManagementPage />,
+    },
+    {
+        path: `${PATHS.basicSettings}/${PATHS.sourceManagement}`,
+        element: <BasicSettingsSourceManagementPage />,
+    },
+    {
+        path: `${PATHS.basicSettings}/${PATHS.equipmentTypeManagement}`,
+        element: <BasicSettingsEquipmentTypeManagementPage />,
+    },
+    {
+        path: `${PATHS.basicSettings}/${PATHS.equipmentManagement}`,
+        element: <BasicSettingsEquipmentManagementPage />,
+    },
+    {
+        path: `${PATHS.basicSettings}/${PATHS.tagManagement}`,
+        element: <BasicSettingsTagManagementPage />,
+    },
+    {
+        path: `${PATHS.chillerStationOverview}/${PATHS.chillerParameterEfficiencyReport}`,
+        element: <ChillerParameterPage />,
+    },
+    {
+        path: `${PATHS.chillerStationOverview}/${PATHS.equipmentEfficiencyReport}`,
+        element: <EquipmentEfficiencyPage />,
+    },
+    {
+        path: `${PATHS.chillerStationOverview}/${PATHS.operationFaultRecord}`,
+        element: <OperationFaultPage />,
+    },
+    {
+        path: `${PATHS.equipmentModelTraining}/${PATHS.equipmentModelTrainingList}`,
+        element: <EquipmentModelListPage />,
+    },
+    {
+        path: `${PATHS.equipmentModelTraining}/${PATHS.newEquipmentModel}`,
+        element: <NewEquipmentModelPage />,
+    },
+    {
+        path: `${PATHS.energySavingAnalysis}/${PATHS.demandForecastModelSettings}`,
+        element: <DemandForecastPage />,
+    },
+    {
+        path: `${PATHS.energySavingAnalysis}/${PATHS.controlStrategyList}`,
+        element: <ControlStrategyPage />,
+    },
+    {
+        path: `${PATHS.energySavingAnalysis}/${PATHS.historicalEnergySavingCommands}`,
+        element: <HistoricalCommandsPage />,
+    },
+    {
+        path: `${PATHS.efficiencyOptimization}/${PATHS.operationFaultSettings}`,
+        element: <FaultSettingsPage />,
+    },
+];
+
+const orgIdPrefixedRoutes: RouteObject[] = orgScopedRoutes.map((route) => ({
+    ...route,
+    path: `:orgId/${route.path}`,
+}));
 
 export const router = createBrowserRouter([
     {
@@ -46,61 +114,11 @@ export const router = createBrowserRouter([
                         element: <OverviewPage />,
                     },
                     {
-                        path: `${PATHS.basicSettings}/${PATHS.scheduleManagement}`,
-                        element: <BasicSettingsScheduleManagementPage />,
+                        path: PATHS.noAccess,
+                        element: <NoAccessPage />,
                     },
-                    {
-                        path: `${PATHS.basicSettings}/${PATHS.sourceManagement}`,
-                        element: <BasicSettingsSourceManagementPage />,
-                    },
-                    {
-                        path: `${PATHS.basicSettings}/${PATHS.equipmentTypeManagement}`,
-                        element: <BasicSettingsEquipmentTypeManagementPage />,
-                    },
-                    {
-                        path: `${PATHS.basicSettings}/${PATHS.equipmentManagement}`,
-                        element: <BasicSettingsEquipmentManagementPage />,
-                    },
-                    {
-                        path: `${PATHS.basicSettings}/${PATHS.tagManagement}`,
-                        element: <BasicSettingsTagManagementPage />,
-                    },
-                    {
-                        path: `${PATHS.chillerStationOverview}/${PATHS.chillerParameterEfficiencyReport}`,
-                        element: <ChillerParameterPage />,
-                    },
-                    {
-                        path: `${PATHS.chillerStationOverview}/${PATHS.equipmentEfficiencyReport}`,
-                        element: <EquipmentEfficiencyPage />,
-                    },
-                    {
-                        path: `${PATHS.chillerStationOverview}/${PATHS.operationFaultRecord}`,
-                        element: <OperationFaultPage />,
-                    },
-                    {
-                        path: `${PATHS.equipmentModelTraining}/${PATHS.equipmentModelTrainingList}`,
-                        element: <EquipmentModelListPage />,
-                    },
-                    {
-                        path: `${PATHS.equipmentModelTraining}/${PATHS.newEquipmentModel}`,
-                        element: <NewEquipmentModelPage />,
-                    },
-                    {
-                        path: `${PATHS.energySavingAnalysis}/${PATHS.demandForecastModelSettings}`,
-                        element: <DemandForecastPage />,
-                    },
-                    {
-                        path: `${PATHS.energySavingAnalysis}/${PATHS.controlStrategyList}`,
-                        element: <ControlStrategyPage />,
-                    },
-                    {
-                        path: `${PATHS.energySavingAnalysis}/${PATHS.historicalEnergySavingCommands}`,
-                        element: <HistoricalCommandsPage />,
-                    },
-                    {
-                        path: `${PATHS.efficiencyOptimization}/${PATHS.operationFaultSettings}`,
-                        element: <FaultSettingsPage />,
-                    },
+                    ...orgScopedRoutes,
+                    ...orgIdPrefixedRoutes,
                     {
                         path: PATHS.notFound,
                         element: <Navigate to={PATHS.overview} replace />,

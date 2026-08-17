@@ -1,15 +1,19 @@
 import { Box, Container } from "@mui/material";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import Header from "./Header";
 import Sidebar2 from "./Sidebar2";
+import PATHS from "@/routes/paths";
 
 function Layout() {
+  const location = useLocation();
+  const isNoAccess = location.pathname === PATHS.noAccess;
+
   return (
     <Box sx={{ height: "100vh", overflow: "hidden", bgcolor: "background.default" }}>
       <Header />
       <Box sx={{ height: 68 }} />
       <Box sx={{ display: "flex", height: "calc(100vh - 68px)", overflow: "hidden" }}>
-        <Sidebar2 />
+        {!isNoAccess && <Sidebar2 />}
         <Box
           sx={{
             flex: 1,

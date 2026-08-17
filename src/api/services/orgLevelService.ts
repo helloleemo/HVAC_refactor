@@ -10,7 +10,7 @@ import type {
 import type { PaginationResponse } from "@/api/types"
 
 export const orgLevelService = {
-    getList: async (query: { parent_id: string }) => {
+    getList: async (query?: { parent_id?: string }) => {
         return GET<OrgLevelItem[]>({
             endpoint: API_ENDPOINTS.ORG_LEVEL_LIST,
             query: query,

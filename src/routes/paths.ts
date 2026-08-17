@@ -7,11 +7,13 @@ const PATHS = {
     equipment: '/equipment',
     schedule: '/schedule',
     alerts: '/alerts',
+    noAccess: '/no-access',
 
     // 基本設定
     basicSettings: 'basic-settings',
     sourceManagement: 'source-management',
     scheduleManagement: 'schedule-management',
+    scheduleManagementByOrg: (orgId: string) => `/${orgId}/basic-settings/schedule-management`,
     tagDetails: (id: string) => `tag-list/${id}`,
     equipmentManagement: 'equipment-management',
     equipmentTypeManagement: 'equipment-type-management',

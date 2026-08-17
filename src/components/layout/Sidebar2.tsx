@@ -14,14 +14,14 @@ import {
     ListItemText,
     Typography,
 } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { menuService } from "@/api/services/menuServiece";
 import type { MenuList } from "@/api/types";
 import { sidebarMenuMock } from "../../mock/sidebar";
 import SidebarMenuIcon from "./SidebarMenuIcon";
 
-const FIRST_COLLAPSED_WIDTH = 72;
+const FIRST_COLLAPSED_WIDTH = 76;
 const FIRST_EXPANDED_WIDTH = 250;
 const SECOND_WIDTH = 250;
 const HEADER_HEIGHT = 70;
@@ -62,7 +62,12 @@ const getFirstLeafRoute = (menu: MenuList, parentRoute?: string): string => {
 
 const Sidebar2 = () => {
     const navigate = useNavigate();
+    const { orgId } = useParams<{ orgId?: string }>();
     const { t } = useTranslation("sidebar");
+
+    // Keep the currently selected 方案 (org/scheme) id in the URL when
+    // navigating between sidebar items, e.g. /:orgId/basic-settings/...
+    const withOrgScope = (route: string) => (orgId ? `/${orgId}${route}` : route);
 
     const translateMenuLabel = (menu: MenuList, topLevelRoute: string): string => {
         const ns = toCamelCase(topLevelRoute);
@@ -145,7 +150,7 @@ const Sidebar2 = () => {
         if (firstSecondMenu) {
             const targetRoute = getFirstLeafRoute(firstSecondMenu, activeItem.route);
             if (targetRoute) {
-                navigate(targetRoute);
+                navigate(withOrgScope(targetRoute));
             }
         }
     };
@@ -162,7 +167,7 @@ const Sidebar2 = () => {
         setActiveSecondLevelKey(menu.id);
         setActiveThirdLevelKey(null);
         const targetRoute = joinRoute(parentMenu.route, menu.route);
-        if (targetRoute) navigate(targetRoute);
+        if (targetRoute) navigate(withOrgScope(targetRoute));
     };
 
     const handleThirdLevelClick = (firstLevelMenu: MenuList, menu: MenuList, child: MenuList) => {
@@ -170,7 +175,7 @@ const Sidebar2 = () => {
         setActiveThirdLevelKey(child.id);
         const secondLevelRoute = joinRoute(firstLevelMenu.route, menu.route);
         const targetRoute = joinRoute(secondLevelRoute, child.route);
-        if (targetRoute) navigate(targetRoute);
+        if (targetRoute) navigate(withOrgScope(targetRoute));
     };
 
     const handleSecondLevelCollapseToggle = () => {
@@ -191,8 +196,6 @@ const Sidebar2 = () => {
             }}
         >
             <Box
-                onMouseEnter={() => setIsFirstLevelHovered(true)}
-                onMouseLeave={() => setIsFirstLevelHovered(false)}
                 sx={{
                     position: "relative",
                     minWidth: firstDrawerWidth,
@@ -227,6 +230,8 @@ const Sidebar2 = () => {
                     <List sx={{ p: 0 }}>
                         {menus.map((item) => (
                             <ListItemButton
+                                onMouseEnter={() => setIsFirstLevelHovered(true)}
+                                onMouseLeave={() => setIsFirstLevelHovered(false)}
                                 key={item.id}
                                 selected={item.id === activeFirstLevelKey}
                                 onClick={() => handleFirstLevelClick(item)}
