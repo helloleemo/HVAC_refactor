@@ -29,6 +29,30 @@ const ConfigStatusNum = {
 
 type StatusTypes = typeof ConfigStatusNum[keyof typeof ConfigStatusNum];
 
+type SharedLabelMap<T extends number> = Record<T, string>;
+
+const sourceTypeLabelMap: SharedLabelMap<SourceTypeTypes> = {
+    [SourceTypeNum.NONE]: "None",
+    [SourceTypeNum.VTSCADA]: "VTScada",
+};
+
+const protocolTypeLabelMap: SharedLabelMap<ProtocolTypeTypes> = {
+    [ProtocolTypeNum.NONE]: "None",
+    [ProtocolTypeNum.API]: "API",
+    [ProtocolTypeNum.ODBC]: "ODBC",
+    [ProtocolTypeNum.MODBUS_TCP]: "ModbusTCP",
+    [ProtocolTypeNum.MODBUS_RTU]: "ModbusRTU",
+    [ProtocolTypeNum.OPC_UA]: "OPC-UA",
+    [ProtocolTypeNum.OPC_DA]: "OPC-DA",
+    [ProtocolTypeNum.MQTT]: "MQTT",
+};
+
+const statusLabelMap: SharedLabelMap<StatusTypes> = {
+    [ConfigStatusNum.ENABLED]: "啟用",
+    [ConfigStatusNum.DISABLED]: "停用",
+    [ConfigStatusNum.DELETED]: "已刪除",
+};
+
 
 export interface PaginationResponse<T> {
     total: number;
@@ -55,6 +79,13 @@ const TagTypeNum = {
 
 type TagTypeTypes = typeof TagTypeNum[keyof typeof TagTypeNum];
 
+const tagTypeLabelMap: SharedLabelMap<TagTypeTypes> = {
+    [TagTypeNum.REQUIRED]: "必要參數",
+    [TagTypeNum.OPTIONAL]: "非必要參數",
+    [TagTypeNum.FORMULA]: "公式",
+    [TagTypeNum.OUTPUT]: "輸出參數",
+};
+
 // aiTraining 是否為 AI 訓練資料標籤 (0: 否, 1: 是)
 const AiTrainingFlagNum = {
     NO: 0,
@@ -62,6 +93,11 @@ const AiTrainingFlagNum = {
 } as const;
 
 type AiTrainingFlagTypes = typeof AiTrainingFlagNum[keyof typeof AiTrainingFlagNum];
+
+const aiTrainingFlagLabelMap: SharedLabelMap<AiTrainingFlagTypes> = {
+    [AiTrainingFlagNum.NO]: "否",
+    [AiTrainingFlagNum.YES]: "是",
+};
 
 // 0 = Null 1 = Numeric 2 = String 3 = Array 4 = Boolean 5 = Object
 const DataTypeNum = {
@@ -74,5 +110,18 @@ const DataTypeNum = {
 } as const;
 type DataTypeTypes = typeof DataTypeNum[keyof typeof DataTypeNum];
 
+
+export {
+    ConfigStatusNum,
+    ProtocolTypeNum,
+    SourceTypeNum,
+    TagTypeNum,
+    AiTrainingFlagNum,
+    aiTrainingFlagLabelMap,
+    protocolTypeLabelMap,
+    sourceTypeLabelMap,
+    statusLabelMap,
+    tagTypeLabelMap,
+};
 
 export type { SourceTypeTypes, ProtocolTypeTypes, StatusTypes, TagTypeTypes, AiTrainingFlagTypes, DataTypeTypes };

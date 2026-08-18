@@ -6,13 +6,16 @@ const SectionLayoutRoot = styled(Box)(({ theme }) => ({
     borderRadius: 8,
     padding: 24,
     margin: 16,
+    height: "calc(100% - 32px)",
+    minHeight: 0,
+    display: "flex",
+    flexDirection: "column",
 }));
 
 const SectionLayout = ({ children }: PropsWithChildren) => {
     return (
         <SectionLayoutRoot>
-            <Box sx={{
-            }}>
+            <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                 {children}
             </Box>
         </SectionLayoutRoot>

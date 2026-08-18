@@ -3,11 +3,11 @@ import PATHS from "./paths";
 import Index from "@/pages/Index";
 import OverviewPage from "@/pages/OverviewPage";
 import NoAccessPage from "@/pages/NoAccessPage";
-import BasicSettingsScheduleManagementPage from "@/pages/menu/BasicSettingsScheduleManagementPage";
-import BasicSettingsSourceManagementPage from "@/pages/menu/BasicSettingsSourceManagementPage";
-import BasicSettingsEquipmentTypeManagementPage from "@/pages/menu/BasicSettingsEquipmentTypeManagementPage";
-import BasicSettingsEquipmentManagementPage from "@/pages/menu/BasicSettingsEquipmentManagementPage";
+// import BasicSettingsScheduleManagementPage from "@/pages/menu/BasicSettingsScheduleManagementPage";
+// import BasicSettingsSourceManagementPage from "@/pages/menu/BasicSettingsSourceManagementPage";
+// import BasicSettingsEquipmentTypeManagementPage from "@/pages/menu/BasicSettingsEquipmentTypeManagementPage";
 import BasicSettingsTagManagementPage from "@/pages/menu/BasicSettingsTagManagementPage";
+import BasicSettingsEquipmentManagementPage from "@/pages/menu/BasicSettingsEquipmentManagementPage";
 import ChillerParameterPage from "@/pages/menu/ChillerParameterPage";
 import EquipmentEfficiencyPage from "@/pages/menu/EquipmentEfficiencyPage";
 import OperationFaultPage from "@/pages/menu/OperationFaultPage";
@@ -21,29 +21,33 @@ import { LoginPage } from "@/pages/$login/LoginPage";
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 
-// Pages whose content is scoped to a 方案 (scheme/org). Each entry is also
-// registered with a leading `:orgId` segment so the currently selected
-// hierarchy id can stay in the URL no matter which sidebar item is clicked.
+// Basic Settings Pages
+import ScanRateSettingManagement from "@/pages/$basic-settings/$schedule-management/ScanRateSettingManagement";
+import SourceManagement from "@/pages/$basic-settings/$source-management/SourceManagement";
+import EquipmentTypeManagement from "@/pages/$basic-settings/$equipment-type-management/EquipmentTypeManagement";
+import EquipmentManagement from "@/pages/$basic-settings/$equipment-management/EquipmentManagement";
+import TagManagement from "@/pages/$basic-settings/tag-management/TagManagement";
+
 const orgScopedRoutes: RouteObject[] = [
     {
         path: `${PATHS.basicSettings}/${PATHS.scheduleManagement}`,
-        element: <BasicSettingsScheduleManagementPage />,
+        element: <ScanRateSettingManagement />,
     },
     {
         path: `${PATHS.basicSettings}/${PATHS.sourceManagement}`,
-        element: <BasicSettingsSourceManagementPage />,
+        element: <SourceManagement />,
     },
     {
         path: `${PATHS.basicSettings}/${PATHS.equipmentTypeManagement}`,
-        element: <BasicSettingsEquipmentTypeManagementPage />,
+        element: <EquipmentTypeManagement />,
     },
     {
         path: `${PATHS.basicSettings}/${PATHS.equipmentManagement}`,
-        element: <BasicSettingsEquipmentManagementPage />,
+        element: <EquipmentManagement />,
     },
     {
         path: `${PATHS.basicSettings}/${PATHS.tagManagement}`,
-        element: <BasicSettingsTagManagementPage />,
+        element: <TagManagement />,
     },
     {
         path: `${PATHS.chillerStationOverview}/${PATHS.chillerParameterEfficiencyReport}`,

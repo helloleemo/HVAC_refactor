@@ -1,2 +1,5 @@
 export { default as SharedIconButton } from "./sharedIconButton"
 export { default as InformationDialog } from "./InformationDialog"
+export { default as SearchBar } from "./SearchBar"
+export { default as FilterTabs } from "./FilterTabs"
+export { default as DeleteConfirmDialog } from "./DeleteConfirmDialog"

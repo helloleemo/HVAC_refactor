@@ -8,19 +8,7 @@ import { useEffect } from "react";
 
 const OverviewPage = () => {
 
-  // const getMenu = async () => {
-  //   try {
-  //     const data = await menuService.getList();
-  //     console.log("Menu data:", data);
 
-  //   } catch (error) {
-  //     console.error("Error fetching menu:", error);
-  //   }
-  // }
-
-  // useEffect(() => {
-  //   getMenu();
-  // }, []);
 
   return (
     <SectionLayout>

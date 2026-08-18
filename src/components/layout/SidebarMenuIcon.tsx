@@ -84,9 +84,9 @@ const iconScaleMap = {
 } as const;
 
 const levelSizeMap = {
-    1: 30,
-    2: 20,
-    3: 16,
+    1: 34,
+    2: 32,
+    3: 24,
 } as const;
 
 const resolveIconName = (menu: MenuList, level: 1 | 2 | 3) => {
@@ -115,6 +115,8 @@ const SidebarMenuIcon = ({ menu, level, selected = false }: SidebarMenuIconProps
     }
 
     const scale = iconScaleMap[iconName as keyof typeof iconScaleMap] ?? 1;
+    const isMonoIcon = iconName?.startsWith("N30x30Options");
+    const accentColor = isMonoIcon ? (selected ? "primary.main" : "text.secondary") : undefined;
 
     return (
         <Box
@@ -131,7 +133,7 @@ const SidebarMenuIcon = ({ menu, level, selected = false }: SidebarMenuIconProps
             <IconComponent
                 width={size}
                 height={size}
-                accentColor={selected ? "primary.main" : "text.secondary"}
+                accentColor={accentColor}
             />
         </Box>
     );

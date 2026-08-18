@@ -4,6 +4,7 @@ html, body, #root {
   height: 100%;
   background: #f5f7fb;
   font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  scrollbar-gutter: auto;
 }
 
 body {
@@ -12,6 +13,33 @@ body {
 
 * {
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 120, 120, 0.45) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(120, 120, 120, 0.45);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  transition: background-color 160ms ease;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*:hover {
+  scrollbar-color: rgba(120, 120, 120, 0.7) transparent;
+}
+
+*:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(120, 120, 120, 0.7);
 }
 
 button,

@@ -65,8 +65,6 @@ const Sidebar2 = () => {
     const { orgId } = useParams<{ orgId?: string }>();
     const { t } = useTranslation("sidebar");
 
-    // Keep the currently selected 方案 (org/scheme) id in the URL when
-    // navigating between sidebar items, e.g. /:orgId/basic-settings/...
     const withOrgScope = (route: string) => (orgId ? `/${orgId}${route}` : route);
 
     const translateMenuLabel = (menu: MenuList, topLevelRoute: string): string => {
