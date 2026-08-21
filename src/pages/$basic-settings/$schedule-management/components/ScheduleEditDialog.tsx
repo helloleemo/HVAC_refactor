@@ -94,11 +94,11 @@ const ScheduleEditDialog = ({
                         onClick={() => setIsCronDialogOpen(true)}
                         sx={{ justifyContent: "flex-start", textAlign: "left", py: 1.25 }}
                     >
-                        {`排程週期：${cronExpressionToHumanText(form.cronExpression)}`}
+                        設定掃描頻率
                     </Button>
 
-                    <Box sx={{ px: 1.5, py: 1, bgcolor: "grey.50", borderRadius: 1, border: "1px solid", borderColor: "divider" }}>
-                        <Typography variant="caption" color="text.secondary">排程預覽</Typography>
+                    <Box sx={{ px: 1.5, py: 1, bgcolor: "semantic.borderSubtle", borderRadius: 1 }}>
+                        <Typography variant="caption" color="text.secondary">掃描頻率預覽</Typography>
                         <Typography variant="body2" sx={{ mt: 0.5 }}>
                             {cronExpressionToHumanText(form.cronExpression)}
                         </Typography>

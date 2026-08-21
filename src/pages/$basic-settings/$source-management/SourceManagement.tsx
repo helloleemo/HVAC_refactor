@@ -1,17 +1,31 @@
 import { useEffect, useState } from "react";
 import SectionLayout from "@/components/SectionLayout";
-import TitleText from "@/components/TitleText";
+import type { ConnectionConfigItem, OPCUAConnectionConfigAddRequest, APIConnectionConfigAddRequest, OPCUAConnectionConfigUpdateRequest, APIConnectionConfigUpdateRequest } from "@/api/types/connectionConfig"
 import SearchBar from "@/components/SearchBar";
 import useSearchFilter from "@/hooks/useSearchFilter";
-import useLoadingState from "@/hooks/useLoadingState";
+import useCrudOperationState from "@/hooks/useCrudOperationState";
+import useDialogTarget from "@/hooks/useDialogTarget";
+import useOpenDialog from "@/hooks/useOpenDialog";
 import { Box, Button } from "@mui/material";
-import type { ConnectionConfigItem } from "@/api/types/connectionConfig";
 import { connectionConfigService } from "@/api/services/connectionConfigService";
+import { DeleteConfirmDialog } from "@/components";
 import SourceDataGrid from "./SourceDataGrid";
+import SourceViewDialog from "./components/SourceViewDialog"
+import SourceAddDialog from "./components/SourceAddDialog"
+import SourceEditDialog from "./components/SourceEditDialog"
+import TitleText from "@/components/TitleText";
 
 const SourceManagement = () => {
     const [sources, setSources] = useState<ConnectionConfigItem[]>([])
-    const { isLoading, withLoading } = useLoadingState()
+    const [deleteError, setDeleteError] = useState("")
+    const { isSubmitting, setIsSubmitting, isDeleting, setIsDeleting, isLoading, withLoading } = useCrudOperationState()
+    const { target, setTarget, clearTarget } = useDialogTarget<ConnectionConfigItem, "view" | "edit" | "delete">()
+    const { open, openDialog, closeDialog } = useOpenDialog({
+        create: false,
+        view: false,
+        edit: false,
+        delete: false,
+    });
 
     const { searchValue, handleSearchChange, filteredItems: filteredSources } = useSearchFilter({
         items: sources,
@@ -20,10 +34,7 @@ const SourceManagement = () => {
 
     const getData = async () => {
         await withLoading(async () => {
-            const data = await connectionConfigService.getList({
-                page: 1,
-                pageSize: 1000,
-            });
+            const data = await connectionConfigService.getList();
             setSources(data.items)
         })
     }
@@ -31,6 +42,98 @@ const SourceManagement = () => {
     useEffect(() => {
         getData();
     }, [])
+
+    const handleOpenCreateDialog = () => {
+        openDialog("create")
+    }
+
+    const handleCloseCreateDialog = () => {
+        if (isSubmitting) return;
+        closeDialog("create")
+    }
+
+    const handleSubmitCreate = async (payload?: Partial<OPCUAConnectionConfigAddRequest | APIConnectionConfigAddRequest>) => {
+        if (!payload) return;
+
+        try {
+            setIsSubmitting(true)
+            await connectionConfigService.add(
+                payload as Partial<OPCUAConnectionConfigAddRequest | APIConnectionConfigAddRequest>,
+                Number(payload.protocolType ?? 0),
+            )
+            handleCloseCreateDialog()
+            await getData()
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
+    const handleOpenViewDialog = (row: ConnectionConfigItem) => {
+        setTarget("view", row)
+        openDialog("view")
+    }
+
+    const handleCloseViewDialog = () => {
+        closeDialog("view")
+        clearTarget("view")
+    }
+
+    const handleOpenEditDialog = (row: ConnectionConfigItem) => {
+        setTarget("edit", row)
+        openDialog("edit")
+    }
+
+    const handleCloseEditDialog = () => {
+        if (isSubmitting) return;
+        closeDialog("edit")
+        clearTarget("edit")
+    }
+
+    const handleSubmitEdit = async (payload: OPCUAConnectionConfigUpdateRequest | APIConnectionConfigUpdateRequest) => {
+        if (!target.edit) return;
+
+        try {
+            setIsSubmitting(true)
+            await connectionConfigService.update(
+                target.edit.id,
+                payload as Partial<OPCUAConnectionConfigUpdateRequest | APIConnectionConfigUpdateRequest>,
+            )
+            handleCloseEditDialog()
+            await getData()
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
+    const handleOpenDeleteDialog = (row: ConnectionConfigItem) => {
+        setDeleteError("")
+        setTarget("delete", row)
+        openDialog("delete")
+    }
+
+    const handleCloseDeleteDialog = () => {
+        if (isDeleting) return;
+        setDeleteError("")
+        closeDialog("delete")
+        clearTarget("delete")
+    }
+
+    const handleConfirmDelete = async () => {
+        if (!target.delete) return;
+
+        try {
+            setIsDeleting(true)
+            setDeleteError("")
+            await connectionConfigService.delete(target.delete.id)
+            closeDialog("delete")
+            clearTarget("delete")
+            await getData()
+        } catch {
+            setDeleteError("刪除失敗，請稍後再試。")
+        } finally {
+            setIsDeleting(false)
+        }
+    }
 
     return (
         <SectionLayout>
@@ -53,7 +156,7 @@ const SourceManagement = () => {
 
                     <Button
                         variant="outlined"
-                        onClick={() => { }}
+                        onClick={handleOpenCreateDialog}
                     >
                         + 新增
                     </Button>
@@ -64,8 +167,43 @@ const SourceManagement = () => {
                 <SourceDataGrid
                     rows={filteredSources}
                     loading={isLoading}
+                    onView={handleOpenViewDialog}
+                    onEdit={handleOpenEditDialog}
+                    onDelete={handleOpenDeleteDialog}
                 />
             </Box>
+
+            <SourceAddDialog
+                dialogOpen={Boolean(open.create)}
+                onClose={handleCloseCreateDialog}
+                onSubmit={handleSubmitCreate}
+                submitting={isSubmitting}
+            />
+
+            <SourceViewDialog
+                dialogOpen={Boolean(open.view)}
+                onClose={handleCloseViewDialog}
+                source={target.view}
+            />
+
+            <SourceEditDialog
+                dialogOpen={Boolean(open.edit)}
+                onClose={handleCloseEditDialog}
+                source={target.edit}
+                onSubmit={handleSubmitEdit}
+                submitting={isSubmitting}
+            />
+
+            <DeleteConfirmDialog
+                open={Boolean(open.delete)}
+                title="確認刪除"
+                description="這個操作無法復原，確定要刪除這筆資料嗎？"
+                itemName={target.delete?.configName}
+                errorMessage={deleteError}
+                onCancel={handleCloseDeleteDialog}
+                onConfirm={handleConfirmDelete}
+                isDeleting={isDeleting}
+            />
         </SectionLayout>
     )
 };

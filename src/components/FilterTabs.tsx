@@ -13,7 +13,7 @@ type FilterTabsProps = {
 
 const FilterTabs = ({ value, onChange, tabs }: FilterTabsProps) => {
     return (
-        <Box sx={{ mb: 2, borderBottom: 1, borderColor: "divider" }}>
+        <Box sx={{ mb: 1, borderBottom: 1, borderColor: "divider" }}>
             <Tabs
                 value={value}
                 onChange={(_, nextValue: string) => onChange(nextValue)}
@@ -31,6 +31,8 @@ const FilterTabs = ({ value, onChange, tabs }: FilterTabsProps) => {
                             "&.Mui-selected": {
                                 color: theme.palette.semantic.brandAdaptive,
                             },
+                            paddingX: 2,
+                            paddingY: 0
                         })}
                     />
                 ))}

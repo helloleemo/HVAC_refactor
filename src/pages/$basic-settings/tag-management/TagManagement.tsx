@@ -3,7 +3,7 @@ import { FilterTabs, SearchBar } from "@/components";
 import SectionLayout from "@/components/SectionLayout";
 import TitleText from "@/components/TitleText";
 import { Box, Button } from "@mui/material";
-import useLoadingState from "@/hooks/useLoadingState";
+import useCrudOperationState from "@/hooks/useCrudOperationState";
 import useSearchFilter from "@/hooks/useSearchFilter";
 import { tagService } from "@/api/services/tagService";
 import { TagTypeNum, tagTypeLabelMap } from "@/api/types/shared";
@@ -15,7 +15,7 @@ const ALL_TAG_TYPE_TAB = "all";
 const TagManagement = () => {
     const [tags, setTags] = useState<TagItem[]>([])
     const [selectedTagType, setSelectedTagType] = useState<string>(ALL_TAG_TYPE_TAB)
-    const { isLoading, withLoading } = useLoadingState()
+    const { isLoading, withLoading } = useCrudOperationState()
 
     const { searchValue, handleSearchChange, filteredItems: filteredTags } = useSearchFilter({
         items: tags,
@@ -36,10 +36,7 @@ const TagManagement = () => {
 
     const getData = async () => {
         await withLoading(async () => {
-            const data = await tagService.getList({
-                page: 1,
-                pageSize: 1000,
-            });
+            const data = await tagService.getList();
             setTags(data.items)
         })
     }

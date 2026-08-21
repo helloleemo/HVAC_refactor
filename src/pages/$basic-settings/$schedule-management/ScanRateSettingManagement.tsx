@@ -1,27 +1,26 @@
 import { scheduleTaskService } from "@/api/services/scheduleTaskService"
-import type { ScheduledTaskItem, ScheduledTaskUpdateRequest } from "@/api/types/scheduleTask";
+import type { ScheduledTaskAddRequest, ScheduledTaskItem, ScheduledTaskUpdateRequest } from "@/api/types/scheduleTask";
 import { useEffect, useState } from "react";
 import SectionLayout from "@/components/SectionLayout";
 import TitleText from "@/components/TitleText";
 import SearchBar from "@/components/SearchBar";
 import useSearchFilter from "@/hooks/useSearchFilter";
-import useLoadingState from "@/hooks/useLoadingState";
+import useCrudOperationState from "@/hooks/useCrudOperationState";
+import useDialogTarget from "@/hooks/useDialogTarget";
 import useOpenDialog from "@/hooks/useOpenDialog";
 import { Box, Button } from "@mui/material";
 import { DeleteConfirmDialog } from "@/components";
 import ScanRateDataGrid from "./ScanRateDataGrid";
 import ScheduleViewDialog from "./components/ScheduleViewDialog";
 import ScheduleEditDialog from "./components/ScheduleEditDialog";
+import ScheduleAddDialog from "./components/ScheduleAddDialog";
 
 const ScanRateSettingManagement = () => {
     const [scanRates, setScanRates] = useState<ScheduledTaskItem[]>([])
-    const [viewTarget, setViewTarget] = useState<ScheduledTaskItem | null>(null)
-    const [editTarget, setEditTarget] = useState<ScheduledTaskItem | null>(null)
-    const [isSubmittingEdit, setIsSubmittingEdit] = useState(false)
-    const [deleteTarget, setDeleteTarget] = useState<ScheduledTaskItem | null>(null)
-    const [isDeleting, setIsDeleting] = useState(false)
-    const { isLoading, withLoading } = useLoadingState()
+    const { isSubmitting, setIsSubmitting, isDeleting, setIsDeleting, isLoading, withLoading } = useCrudOperationState()
+    const { target, setTarget, clearTarget } = useDialogTarget<ScheduledTaskItem, "view" | "edit" | "delete">()
     const { open, openDialog, closeDialog } = useOpenDialog({
+        create: false,
         view: false,
         edit: false,
         delete: false,
@@ -45,57 +44,78 @@ const ScanRateSettingManagement = () => {
 
     }, [])
 
+    const handleOpenCreateDialog = () => {
+        openDialog("create")
+    }
+
+    const handleCloseCreateDialog = () => {
+        if (isSubmitting) return;
+        closeDialog("create")
+    }
+
+    const handleSubmitCreate = async (payload: ScheduledTaskAddRequest) => {
+        try {
+            setIsSubmitting(true)
+            await scheduleTaskService.add(payload)
+            handleCloseCreateDialog()
+            await getScanRates()
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
     const handleOpenViewDialog = (row: ScheduledTaskItem) => {
-        setViewTarget(row)
+        setTarget("view", row)
         openDialog("view")
     }
 
     const handleCloseViewDialog = () => {
         closeDialog("view")
-        setViewTarget(null)
+        clearTarget("view")
     }
 
     const handleOpenEditDialog = (row: ScheduledTaskItem) => {
-        setEditTarget(row)
+        setTarget("edit", row)
         openDialog("edit")
     }
 
     const handleCloseEditDialog = () => {
         closeDialog("edit")
-        setEditTarget(null)
+        clearTarget("edit")
     }
 
     const handleSubmitEdit = async (payload: Partial<ScheduledTaskUpdateRequest>) => {
-        if (!editTarget) return;
+        if (!target.edit) return;
 
         try {
-            setIsSubmittingEdit(true)
-            await scheduleTaskService.update(editTarget.id, payload)
+            setIsSubmitting(true)
+            await scheduleTaskService.update(target.edit.id, payload)
             handleCloseEditDialog()
             await getScanRates()
         } finally {
-            setIsSubmittingEdit(false)
+            setIsSubmitting(false)
         }
     }
 
     const handleOpenDeleteDialog = (row: ScheduledTaskItem) => {
-        setDeleteTarget(row)
+        setTarget("delete", row)
         openDialog("delete")
     }
 
     const handleCloseDeleteDialog = () => {
         if (isDeleting) return;
         closeDialog("delete")
-        setDeleteTarget(null)
+        clearTarget("delete")
     }
 
     const handleConfirmDelete = async () => {
-        if (!deleteTarget) return;
+        if (!target.delete) return;
 
         try {
             setIsDeleting(true)
-            await scheduleTaskService.delete(deleteTarget.id)
-            setDeleteTarget(null)
+            await scheduleTaskService.delete(target.delete.id)
+            closeDialog("delete")
+            clearTarget("delete")
             await getScanRates()
         } finally {
             setIsDeleting(false)
@@ -122,7 +142,7 @@ const ScanRateSettingManagement = () => {
                     />
                     <Button
                         variant="outlined"
-                        onClick={() => { }}
+                        onClick={handleOpenCreateDialog}
                     >
                         + 新增
                     </Button>
@@ -142,22 +162,29 @@ const ScanRateSettingManagement = () => {
             <ScheduleViewDialog
                 dialogOpen={Boolean(open.view)}
                 onClose={handleCloseViewDialog}
-                schedule={viewTarget}
+                schedule={target.view}
+            />
+
+            <ScheduleAddDialog
+                dialogOpen={Boolean(open.create)}
+                onClose={handleCloseCreateDialog}
+                onSubmit={handleSubmitCreate}
+                submitting={isSubmitting}
             />
 
             <ScheduleEditDialog
                 dialogOpen={Boolean(open.edit)}
                 onClose={handleCloseEditDialog}
-                schedule={editTarget}
+                schedule={target.edit}
                 onSubmit={handleSubmitEdit}
-                submitting={isSubmittingEdit}
+                submitting={isSubmitting}
             />
 
             <DeleteConfirmDialog
                 open={Boolean(open.delete)}
                 title="確認刪除"
                 description="這個操作無法復原，確定要刪除這筆資料嗎？"
-                itemName={deleteTarget?.taskName}
+                itemName={target.delete?.taskName}
                 onCancel={handleCloseDeleteDialog}
                 onConfirm={handleConfirmDelete}
                 isDeleting={isDeleting}

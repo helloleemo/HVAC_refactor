@@ -9,23 +9,29 @@ import useDataGridPagination from "@/hooks/useDataGridPagination";
 type SourceDataGridProps = {
     rows?: ConnectionConfigItem[];
     loading?: boolean;
+    onView?: (row: ConnectionConfigItem) => void;
+    onEdit?: (row: ConnectionConfigItem) => void;
+    onDelete?: (row: ConnectionConfigItem) => void;
 };
 
 const SourceDataGrid = ({
     rows = [],
     loading = false,
+    onView,
+    onEdit,
+    onDelete,
 }: SourceDataGridProps) => {
     const { paginationModel, setPaginationModel, pageSizeOptions } = useDataGridPagination();
-    const handleViewClick = (_row: ConnectionConfigItem) => {
-        // TODO: implement view flow
+    const handleViewClick = (row: ConnectionConfigItem) => {
+        onView?.(row);
     };
 
-    const handleEditClick = (_row: ConnectionConfigItem) => {
-        // TODO: implement edit flow
+    const handleEditClick = (row: ConnectionConfigItem) => {
+        onEdit?.(row);
     };
 
-    const handleDeleteClick = (_row: ConnectionConfigItem) => {
-        // TODO: implement delete flow
+    const handleDeleteClick = (row: ConnectionConfigItem) => {
+        onDelete?.(row);
     };
 
     const columns: GridColDef<ConnectionConfigItem>[] = [
@@ -42,7 +48,7 @@ const SourceDataGrid = ({
             },
         },
         { field: "configName", headerName: "來源名稱", minWidth: 220, flex: 1 },
-        { field: "refId", headerName: "Ref ID", minWidth: 160, flex: 1 },
+        // { field: "refId", headerName: "Ref ID", minWidth: 160, flex: 1 },
         {
             field: "sourceType",
             headerName: "來源類型",

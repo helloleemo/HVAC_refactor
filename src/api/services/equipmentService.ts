@@ -4,7 +4,7 @@ import type { EquipmentItem, EquipmentUpdateRequest, EquipmentAddRequest } from 
 import type { PaginationResponse } from "@/api/types"
 
 export const equipmentService = {
-    getList: async (query: PaginationParams) => {
+    getList: async (query?: PaginationParams) => {
         return GET<PaginationResponse<EquipmentItem>>({
             endpoint: API_ENDPOINTS.EQUIPMENT_LIST,
             query: query,

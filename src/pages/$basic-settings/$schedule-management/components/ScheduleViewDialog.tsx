@@ -9,10 +9,15 @@ import {
     Skeleton,
     Typography,
 } from "@mui/material";
+import { useMemo } from "react";
 import type { ScheduledTaskItem } from "@/api/types/scheduleTask";
 import { statusLabelMap } from "@/api/types/shared";
 import formatDateTime from "@/helpers/formatDateTime";
 import { cronExpressionToHumanText } from "../utils/cronExpression";
+import {
+    mapConnectionConfigNameById,
+} from "../utils/connectionConfigOptions";
+import useConnectionConfigOptions from "../hooks/useConnectionConfigOptions";
 import TitleText from "@/components/TitleText";
 
 type ScheduleViewDialogProps = {
@@ -26,6 +31,17 @@ const ScheduleViewDialog = ({
     onClose,
     schedule,
 }: ScheduleViewDialogProps) => {
+    const {
+        sourceOptions,
+        isSourceOptionsLoading,
+    } = useConnectionConfigOptions(dialogOpen);
+
+    const sourceConfigDisplay = useMemo(() => {
+        if (!schedule?.connectionConfigId) return "-";
+        if (isSourceOptionsLoading) return "載入中...";
+
+        return mapConnectionConfigNameById(sourceOptions, schedule.connectionConfigId);
+    }, [schedule?.connectionConfigId, sourceOptions, isSourceOptionsLoading]);
 
 
     const Row = ({ label, value }: { label: string; value?: string | null }) => (
@@ -58,7 +74,7 @@ const ScheduleViewDialog = ({
                     <>
                         <Row label="ID" value={schedule.id} />
                         <Divider />
-                        <Row label="來源設定 ID" value={schedule.connectionConfigId} />
+                        <Row label="來源設定" value={sourceConfigDisplay} />
                         <Divider />
                         <Row label="任務名稱" value={schedule.taskName} />
                         <Divider />

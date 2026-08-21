@@ -72,7 +72,7 @@ const CornGeneraterDialog = ({ dialogOpen, onClose, onChange, initialCronExpress
     return (
         <Dialog open={dialogOpen} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle>
-                <TitleText title="設定排程週期" />
+                <TitleText title="設定掃描頻率" />
             </DialogTitle>
 
             <DialogContent dividers>
@@ -196,9 +196,9 @@ const CornGeneraterDialog = ({ dialogOpen, onClose, onChange, initialCronExpress
                     </Box>
                 )}
 
-                <Box sx={{ mt: 3, px: 1.5, py: 1, bgcolor: "grey.50", borderRadius: 1, border: "1px solid", borderColor: "divider" }}>
-                    <Typography variant="caption" color="text.secondary">排程預覽</Typography>
-                    <Typography variant="body2" sx={{ mt: 0.5 }}>{humanText}</Typography>
+                <Box sx={{ mt: 3, px: 1.5, py: 1, bgcolor: "semantic.borderSubtle", borderRadius: 1 }}>
+                    <Typography variant="caption" color="text.secondary">掃描頻率預覽</Typography>
+                    <Typography variant="body2" color="text.primary" sx={{ mt: 0.5 }}>{humanText}</Typography>
                 </Box>
             </DialogContent>
 

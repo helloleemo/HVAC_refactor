@@ -7,24 +7,30 @@ import Box from "@mui/material/Box";
 type EquipmentTypeDataGridProps = {
     rows?: EquipmentCategory[];
     loading?: boolean;
+    onView?: (row: EquipmentCategory) => void;
+    onEdit?: (row: EquipmentCategory) => void;
+    onDelete?: (row: EquipmentCategory) => void;
 };
 
 const EquipmentTypeDataGrid = ({
     rows = [],
     loading = false,
+    onView,
+    onEdit,
+    onDelete,
 }: EquipmentTypeDataGridProps) => {
     const { paginationModel, setPaginationModel, pageSizeOptions } = useDataGridPagination();
 
-    const handleViewClick = (_row: EquipmentCategory) => {
-        // TODO: implement view flow
+    const handleViewClick = (row: EquipmentCategory) => {
+        onView?.(row);
     };
 
-    const handleEditClick = (_row: EquipmentCategory) => {
-        // TODO: implement edit flow
+    const handleEditClick = (row: EquipmentCategory) => {
+        onEdit?.(row);
     };
 
-    const handleDeleteClick = (_row: EquipmentCategory) => {
-        // TODO: implement delete flow
+    const handleDeleteClick = (row: EquipmentCategory) => {
+        onDelete?.(row);
     };
 
     const columns: GridColDef<EquipmentCategory>[] = [

@@ -31,7 +31,7 @@ const DeleteConfirmDialog = ({
     onConfirm,
 }: DeleteConfirmDialogProps) => {
 
-    console.log('DeleteConfirmDialog render', { open, title, description, itemName, isDeleting, errorMessage })
+    // console.log('DeleteConfirmDialog render', { open, title, description, itemName, isDeleting, errorMessage })
 
     return (
         <Dialog

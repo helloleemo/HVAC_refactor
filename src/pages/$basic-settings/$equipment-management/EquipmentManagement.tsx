@@ -4,7 +4,7 @@ import SectionLayout from "@/components/SectionLayout";
 import TitleText from "@/components/TitleText";
 import SearchBar from "@/components/SearchBar";
 import useSearchFilter from "@/hooks/useSearchFilter";
-import useLoadingState from "@/hooks/useLoadingState";
+import useCrudOperationState from "@/hooks/useCrudOperationState";
 import { Box, Button } from "@mui/material";
 import type { EquipmentItem } from "@/api/types/equipment";
 import { equipmentService } from "@/api/services/equipmentService";
@@ -15,7 +15,7 @@ const ALL_CATEGORY_TAB = "all";
 const EquipmentManagement = () => {
     const [equipments, setEquipments] = useState<EquipmentItem[]>([])
     const [selectedCategoryId, setSelectedCategoryId] = useState<string>(ALL_CATEGORY_TAB)
-    const { isLoading, withLoading } = useLoadingState()
+    const { isLoading, withLoading } = useCrudOperationState()
 
     const { searchValue, handleSearchChange, filteredItems: filteredEquipments } = useSearchFilter({
         items: equipments,
@@ -44,10 +44,7 @@ const EquipmentManagement = () => {
 
     const getData = async () => {
         await withLoading(async () => {
-            const data = await equipmentService.getList({
-                page: 1,
-                pageSize: 1000,
-            });
+            const data = await equipmentService.getList();
             setEquipments(data.items)
         })
     }

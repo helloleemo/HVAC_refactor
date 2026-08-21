@@ -126,6 +126,13 @@ const getComponentOverrides = (mode: "light" | "dark"): ThemeOptions["components
                 },
             },
         },
+        MuiDivider: {
+            styleOverrides: {
+                root: {
+                    borderColor: token.border,
+                }
+            }
+        }
     }
 }
 

@@ -38,16 +38,19 @@ const ScanRateDataGrid = ({
 
     const columns: GridColDef<ScheduledTaskItem>[] = [
         {
-            field: "no", headerName: "序號", width: 90, renderCell: (params) => {
+            field: "no", headerName: "序號", width: 90,
+            sortable: false,
+            filterable: false,
+            renderCell: (params) => {
                 const rowIndexInPage = params.api.getRowIndexRelativeToVisibleRows(params.row.id);
                 const rowNo = paginationModel.page * paginationModel.pageSize + rowIndexInPage + 1;
                 return <span>{rowNo}</span>;
             }
         },
-        { field: "taskName", headerName: "任務名稱", minWidth: 220, flex: 1 },
+        { field: "taskName", headerName: "名稱", minWidth: 220, flex: 1 },
         {
             field: "cronExpression",
-            headerName: "排程週期",
+            headerName: "頻率",
             minWidth: 180,
             flex: 1,
             renderCell: ({ value }) => <span>{cronExpressionToHumanText(value)}</span>,

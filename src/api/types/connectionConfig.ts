@@ -7,6 +7,7 @@ export interface ConnectionConfigScheduledTask {
     status: StatusTypes;
 }
 
+// shared item types
 export interface ConnectionConfigItem {
     id: string;
     refId: string;
@@ -20,21 +21,46 @@ export interface ConnectionConfigItem {
     scheduledTask: ConnectionConfigScheduledTask[];
 }
 
-export interface ConnectionConfigDetail extends ConnectionConfigItem {
+// Shared Add types
+interface ConnectionConfigAddRequest {
+    configName: string;
+    sourceType: SourceTypeTypes;
+    protocolType: ProtocolTypeTypes;
+    configParams: string;
+    status: StatusTypes;
+}
+
+// OPCUA details
+interface OPCUADetail {
+    "$protocol": 5;
     opcUaBaseUrl: string;
     opcUaUsername: string;
     opcUaPassword: string;
     opcUaDescription: string;
 }
 
-export interface ConnectionConfigUpdateRequest {
-    configName: string;
-    sourceType: SourceTypeTypes;
-    protocolType: ProtocolTypeTypes;
-    configParams: string;
-    status: StatusTypes;
-    opcUaBaseUrl: string;
-    opcUaUsername: string;
-    opcUaPassword: string;
-    opcUaDescription: string;
+// API details
+interface APIDetail {
+    "$protocol": 1;
+    apiName: string;
+    apiBaseUrl: string;
+    apiRealm: string;
+    apiPath: string;
+    apiAuthType: number;
+    apiUsername: string;
+    apiPassword: string;
+    apiKey: string | null;
+    apiTimeoutSeconds: number;
+    apiDescription: string | null;
 }
+
+// response types
+export interface OPCUAConnectionConfigDetail extends ConnectionConfigItem, OPCUADetail { }
+export interface APIConnectionConfigDetail extends ConnectionConfigItem, APIDetail { }
+
+// Add
+export interface OPCUAConnectionConfigAddRequest extends ConnectionConfigAddRequest, OPCUADetail { }
+export interface APIConnectionConfigAddRequest extends ConnectionConfigAddRequest, APIDetail { }
+// update
+export interface OPCUAConnectionConfigUpdateRequest extends ConnectionConfigAddRequest, OPCUADetail { }
+export interface APIConnectionConfigUpdateRequest extends ConnectionConfigAddRequest, APIDetail { }
