@@ -1,33 +1,48 @@
-import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import { DataGrid, type GridColDef, type GridSortModel } from "@mui/x-data-grid";
 import createDataGridActionsColumn from "@/helpers/createDataGridActionsColumn";
 import { statusLabelMap } from "@/api/types/shared";
 import type { EquipmentItem } from "@/api/types/equipment";
-import useDataGridPagination from "@/hooks/useDataGridPagination";
 import formatDateTime from "@/helpers/formatDateTime";
 import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
+import N30x30OptionsEdit from "@/components/icons/generated/N30x30OptionsEdit";
+import N30x30ArrowRight from "@/components/icons/generated/N30x30ArrowRight";
 
 type EquipmentDataGridProps = {
     rows?: EquipmentItem[];
     loading?: boolean;
+    rowCount?: number;
+    paginationModel: { page: number; pageSize: number };
+    onPaginationModelChange: (model: { page: number; pageSize: number }) => void;
+    sortModel: GridSortModel;
+    onSortModelChange: (model: GridSortModel) => void;
+    onView?: (row: EquipmentItem) => void;
+    onEdit?: (row: EquipmentItem) => void;
 };
 
 const EquipmentDataGrid = ({
     rows = [],
     loading = false,
+    rowCount = 0,
+    paginationModel,
+    onPaginationModelChange,
+    sortModel,
+    onSortModelChange,
+    onView,
+    onEdit,
 }: EquipmentDataGridProps) => {
-    const { paginationModel, setPaginationModel, pageSizeOptions } = useDataGridPagination();
+    const pageSizeOptions = [10, 20, 50];
 
-    const handleViewClick = (_row: EquipmentItem) => {
-        // TODO: implement view flow
+    const handleViewClick = (row: EquipmentItem) => {
+        onView?.(row);
     };
 
-    const handleEditClick = (_row: EquipmentItem) => {
-        // TODO: implement edit flow
-    };
+    // const handleEditClick = (_row: EquipmentItem) => {
+    //     onEdit?.(_row);
+    // };
 
-    const handleDeleteClick = (_row: EquipmentItem) => {
-        // TODO: implement delete flow
-    };
+    // const handleDeleteClick = (_row: EquipmentItem) => {
+    // };
 
     const columns: GridColDef<EquipmentItem>[] = [
         {
@@ -44,13 +59,15 @@ const EquipmentDataGrid = ({
         },
         {
             field: "equipmentCode", headerName: "設備代碼", minWidth: 160, flex: 1,
+            sortable: false,
             renderCell: ({ value }) => <span>{value || "-"}</span>,
 
         },
-        { field: "name", headerName: "設備名稱", minWidth: 220, flex: 1 },
-        { field: "categoryName", headerName: "設備類型", minWidth: 180, flex: 1 },
+        { field: "name", headerName: "設備名稱", minWidth: 220, flex: 1, sortable: false },
+        { field: "categoryName", headerName: "設備類型", minWidth: 180, flex: 1, sortable: false },
         {
             field: "description", headerName: "描述", minWidth: 240, flex: 1.2,
+            sortable: false,
             renderCell: ({ value }) => <span>{value || "-"}</span>,
 
         },
@@ -59,6 +76,7 @@ const EquipmentDataGrid = ({
             field: "status",
             headerName: "狀態",
             width: 120,
+            sortable: false,
             renderCell: (params) => (
                 <Box sx={{ display: "flex", height: "100%", alignItems: "center" }}>
                     {statusLabelMap[params.row.status] ?? params.row.status}
@@ -77,11 +95,29 @@ const EquipmentDataGrid = ({
             minWidth: 180,
             renderCell: ({ value }) => <span>{formatDateTime(value)}</span>,
         },
-        createDataGridActionsColumn<EquipmentItem>({
-            onView: handleViewClick,
-            onEdit: handleEditClick,
-            onDelete: handleDeleteClick,
-        }),
+        {
+            field: "actions",
+            headerName: "操作",
+            width: 120,
+            sortable: false,
+            filterable: false,
+            renderCell: (params) => (
+                <IconButton
+                    onClick={() => { handleViewClick(params.row); }}
+                    size="small"
+                    sx={{ p: 0.5 }}
+                >
+                    <N30x30ArrowRight
+                        accentColor="primary.main"
+                    />
+                </IconButton>
+            ),
+        }
+        // createDataGridActionsColumn<EquipmentItem>({
+        //     onView: handleViewClick,
+        //     onEdit: handleEditClick,
+        //     onDelete: handleDeleteClick,
+        // }),
     ];
 
     return (
@@ -91,8 +127,14 @@ const EquipmentDataGrid = ({
                 columns={columns}
                 loading={loading}
                 sx={{ height: "100%", width: "100%", minHeight: 0 }}
+                pagination
+                paginationMode="server"
+                sortingMode="server"
+                rowCount={rowCount}
                 paginationModel={paginationModel}
-                onPaginationModelChange={setPaginationModel}
+                onPaginationModelChange={onPaginationModelChange}
+                sortModel={sortModel}
+                onSortModelChange={onSortModelChange}
                 pageSizeOptions={pageSizeOptions}
                 disableRowSelectionOnClick
                 showCellVerticalBorder

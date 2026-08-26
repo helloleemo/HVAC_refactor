@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import SectionLayout from "@/components/SectionLayout";
 import TitleText from "@/components/TitleText";
 import SearchBar from "@/components/SearchBar";
-import useSearchFilter from "@/hooks/useSearchFilter";
 import useCrudOperationState from "@/hooks/useCrudOperationState";
 import useDialogTarget from "@/hooks/useDialogTarget";
 import useOpenDialog from "@/hooks/useOpenDialog";
@@ -15,10 +14,14 @@ import EquipmentTypeDataGrid from "./EquipmentTypeDataGrid";
 import EquipmentTypeViewDialog from "./components/EquipmentTypeViewDialog";
 import EquipmentTypeAddDialog, { type EquipmentTypeAddPayload } from "./components/EquipmentTypeAddDialog";
 import EquipmentTypeEditDialog, { type EquipmentTypeEditPayload } from "./components/EquipmentTypeEditDialog";
+import useDataGridPagination from "@/hooks/useDataGridPagination";
 
 const EquipmentTypeManagement = () => {
     const [equipmentTypes, setEquipmentTypes] = useState<EquipmentCategory[]>([])
+    const [rowCount, setRowCount] = useState(0)
+    const [searchValue, setSearchValue] = useState("")
     const { isSubmitting, setIsSubmitting, isDeleting, setIsDeleting, isLoading, withLoading } = useCrudOperationState()
+    const { paginationModel, setPaginationModel } = useDataGridPagination()
     const { target, setTarget, clearTarget } = useDialogTarget<EquipmentCategory, "view" | "edit" | "delete">()
     const { open, openDialog, closeDialog } = useOpenDialog({
         create: false,
@@ -27,22 +30,44 @@ const EquipmentTypeManagement = () => {
         delete: false,
     });
 
-    const { searchValue, handleSearchChange, filteredItems: filteredEquipmentTypes } = useSearchFilter({
-        items: equipmentTypes,
-        fields: ["categoryCode", "displayName", "description"],
-    });
+    const normalizedSearchValue = searchValue.trim();
 
-    const getData = async () => {
+    const getData = async (keyword = normalizedSearchValue, page = paginationModel.page, pageSize = paginationModel.pageSize) => {
         await withLoading(async () => {
-            const data = await equipmentCategoryService.getList();
-            // console.log('data', data.items)
+            const query = {
+                page: page + 1,
+                pageSize,
+                ...(keyword ? { displayName: keyword } : {}),
+            }
+            const data = await equipmentCategoryService.getList(query);
             setEquipmentTypes(data.items)
+            setRowCount(data.total)
         })
     }
 
     useEffect(() => {
-        getData();
-    }, [])
+        const timerId = window.setTimeout(() => {
+            void getData(normalizedSearchValue, paginationModel.page, paginationModel.pageSize)
+        }, 300)
+
+        return () => {
+            window.clearTimeout(timerId)
+        }
+    }, [normalizedSearchValue, paginationModel.page, paginationModel.pageSize])
+
+    const resetToFirstPageOrRefresh = async () => {
+        if (paginationModel.page === 0) {
+            await getData();
+            return;
+        }
+
+        setPaginationModel((prev) => ({ ...prev, page: 0 }));
+    }
+
+    const handleSearchChange = (value: string) => {
+        setSearchValue(value)
+        setPaginationModel((prev) => ({ ...prev, page: 0 }))
+    }
 
     const handleOpenCreateDialog = () => {
         openDialog("create")
@@ -66,7 +91,7 @@ const EquipmentTypeManagement = () => {
 
             await equipmentCategoryService.add(addPayload)
             handleCloseCreateDialog()
-            await getData()
+            await resetToFirstPageOrRefresh()
         } finally {
             setIsSubmitting(false)
         }
@@ -141,7 +166,7 @@ const EquipmentTypeManagement = () => {
             await equipmentCategoryService.delete(target.delete.id)
             closeDialog("delete")
             clearTarget("delete")
-            await getData()
+            await resetToFirstPageOrRefresh()
         } finally {
             setIsDeleting(false)
         }
@@ -162,7 +187,7 @@ const EquipmentTypeManagement = () => {
                     <SearchBar
                         value={searchValue}
                         onChange={handleSearchChange}
-                        placeholder="搜尋類型代碼、設備類型名稱、描述"
+                        placeholder="設備類型名稱"
                         sx={{ width: 280 }}
                     />
 
@@ -177,8 +202,11 @@ const EquipmentTypeManagement = () => {
 
             <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                 <EquipmentTypeDataGrid
-                    rows={filteredEquipmentTypes}
+                    rows={equipmentTypes}
                     loading={isLoading}
+                    rowCount={rowCount}
+                    paginationModel={paginationModel}
+                    onPaginationModelChange={setPaginationModel}
                     onView={handleOpenViewDialog}
                     onEdit={handleOpenEditDialog}
                     onDelete={handleOpenDeleteDialog}

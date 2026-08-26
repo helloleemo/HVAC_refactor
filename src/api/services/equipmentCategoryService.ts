@@ -11,7 +11,7 @@ import type {
 import type { PaginationResponse } from "@/api/types"
 
 export const equipmentCategoryService = {
-    getList: async (query?: PaginationParams) => {
+    getList: async (query?: { page?: number; pageSize?: number; displayName?: string; categoryCode?: string; description?: string }) => {
         return GET<PaginationResponse<EquipmentCategory>>({
             endpoint: API_ENDPOINTS.EQUIPMENT_CATEGORY_LIST,
             query: query,

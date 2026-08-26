@@ -3,6 +3,7 @@ import type {
     APIConnectionConfigDetail,
     APIConnectionConfigUpdateRequest,
     ConnectionConfigItem,
+    OPCUAConnectionConfigAddRequest,
     OPCUAConnectionConfigDetail,
     OPCUAConnectionConfigUpdateRequest,
 } from "@/api/types/connectionConfig";
@@ -27,9 +28,14 @@ export type SourceFormState = {
     apiKey: string;
     apiTimeoutSeconds: number;
     apiDescription: string;
-    opcUaBaseUrl: string;
+    opcUaEndpointUrl: string;
     opcUaUsername: string;
     opcUaPassword: string;
+    opcUaSecurityPolicy: number;
+    opcUaApplicationName: string;
+    opcUaSessionTimeoutMs: number;
+    opcUaOperationTimeoutMs: number;
+    opcUaAutoAcceptUntrusted: number;
     opcUaDescription: string;
 };
 
@@ -50,7 +56,7 @@ const commonFieldKeys = new Set([
 
 const requiredProtocolKeysByType: Partial<Record<number, Array<keyof SourceFormState>>> = {
     [ProtocolTypeNum.API]: ["apiName", "apiBaseUrl"],
-    [ProtocolTypeNum.OPC_UA]: ["opcUaBaseUrl"],
+    [ProtocolTypeNum.OPC_UA]: ["opcUaEndpointUrl"],
 };
 
 export const initialSourceForm: SourceFormState = {
@@ -67,11 +73,16 @@ export const initialSourceForm: SourceFormState = {
     apiUsername: "",
     apiPassword: "",
     apiKey: "",
-    apiTimeoutSeconds: 30,
+    apiTimeoutSeconds: 0,
     apiDescription: "",
-    opcUaBaseUrl: "",
+    opcUaEndpointUrl: "",
     opcUaUsername: "",
     opcUaPassword: "",
+    opcUaSecurityPolicy: 0,
+    opcUaApplicationName: "",
+    opcUaSessionTimeoutMs: 0,
+    opcUaOperationTimeoutMs: 0,
+    opcUaAutoAcceptUntrusted: 0,
     opcUaDescription: "",
 };
 
@@ -88,22 +99,27 @@ export const toSourceDetailForm = (detail: SourceDetail): SourceFormState => ({
     ...buildSourceBaseForm(detail),
     ...("apiName" in detail
         ? {
-            apiName: detail.apiName ?? "",
-            apiBaseUrl: detail.apiBaseUrl ?? "",
-            apiRealm: detail.apiRealm ?? "",
-            apiPath: detail.apiPath ?? "",
-            apiAuthType: Number(detail.apiAuthType ?? 0),
-            apiUsername: detail.apiUsername ?? "",
-            apiPassword: detail.apiPassword ?? "",
-            apiKey: detail.apiKey ?? "",
-            apiTimeoutSeconds: Number(detail.apiTimeoutSeconds ?? 30),
-            apiDescription: detail.apiDescription ?? "",
+            apiName: detail.apiName,
+            apiBaseUrl: detail.apiBaseUrl,
+            apiRealm: detail.apiRealm,
+            apiPath: detail.apiPath,
+            apiAuthType: Number(detail.apiAuthType),
+            apiUsername: detail.apiUsername,
+            apiPassword: detail.apiPassword,
+            apiKey: detail.apiKey,
+            apiTimeoutSeconds: Number(detail.apiTimeoutSeconds),
+            apiDescription: detail.apiDescription,
         }
         : {
-            opcUaBaseUrl: detail.opcUaBaseUrl ?? "",
-            opcUaUsername: detail.opcUaUsername ?? "",
-            opcUaPassword: detail.opcUaPassword ?? "",
-            opcUaDescription: detail.opcUaDescription ?? "",
+            opcUaEndpointUrl: detail.opcUaEndpointUrl,
+            opcUaUsername: detail.opcUaUsername,
+            opcUaPassword: detail.opcUaPassword,
+            opcUaSecurityPolicy: Number(detail.opcUaSecurityPolicy),
+            opcUaApplicationName: detail.opcUaApplicationName,
+            opcUaSessionTimeoutMs: Number(detail.opcUaSessionTimeoutMs),
+            opcUaOperationTimeoutMs: Number(detail.opcUaOperationTimeoutMs),
+            opcUaAutoAcceptUntrusted: detail.opcUaAutoAcceptUntrusted ? 1 : 0,
+            opcUaDescription: detail.opcUaDescription,
         }),
 });
 
@@ -135,7 +151,7 @@ export const buildCreatePayload = (
     form: SourceFormState,
     protocolFields: ProtocolFields[],
 ): Partial<OPCUAConnectionConfigAddRequest | APIConnectionConfigAddRequest> => {
-    const payload: Record<string, string | number> = {
+    const payload: Record<string, string | number | boolean> = {
         configName: String(form.configName),
         sourceType: Number(form.sourceType),
         protocolType: Number(form.protocolType),
@@ -146,6 +162,11 @@ export const buildCreatePayload = (
     for (const field of protocolFields) {
         const value = form[field.key as keyof SourceFormState];
         if (isBlankValue(value)) {
+            continue;
+        }
+
+        if (field.key === "opcUaAutoAcceptUntrusted") {
+            payload[field.key] = Number(value) === 1 ? true : false;
             continue;
         }
 
@@ -170,16 +191,16 @@ export const buildUpdatePayload = (
             $protocol: ProtocolTypeNum.API,
             ...basePayload,
             protocolType: ProtocolTypeNum.API,
-            apiName: String(form.apiName ?? ""),
-            apiBaseUrl: String(form.apiBaseUrl ?? ""),
-            apiRealm: String(form.apiRealm ?? ""),
-            apiPath: String(form.apiPath ?? ""),
-            apiAuthType: Number(form.apiAuthType ?? 0),
-            apiUsername: String(form.apiUsername ?? ""),
-            apiPassword: String(form.apiPassword ?? ""),
-            apiKey: form.apiKey ? String(form.apiKey) : null,
-            apiTimeoutSeconds: Number(form.apiTimeoutSeconds ?? 0),
-            apiDescription: form.apiDescription ? String(form.apiDescription) : null,
+            apiName: String(form.apiName),
+            apiBaseUrl: String(form.apiBaseUrl),
+            apiRealm: String(form.apiRealm),
+            apiPath: String(form.apiPath),
+            apiAuthType: Number(form.apiAuthType),
+            apiUsername: String(form.apiUsername),
+            apiPassword: String(form.apiPassword),
+            apiKey: String(form.apiKey),
+            apiTimeoutSeconds: Number(form.apiTimeoutSeconds),
+            apiDescription: String(form.apiDescription),
         };
     }
 
@@ -188,10 +209,15 @@ export const buildUpdatePayload = (
             $protocol: ProtocolTypeNum.OPC_UA,
             ...basePayload,
             protocolType: ProtocolTypeNum.OPC_UA,
-            opcUaBaseUrl: String(form.opcUaBaseUrl ?? ""),
-            opcUaUsername: String(form.opcUaUsername ?? ""),
-            opcUaPassword: String(form.opcUaPassword ?? ""),
-            opcUaDescription: String(form.opcUaDescription ?? ""),
+            opcUaEndpointUrl: String(form.opcUaEndpointUrl),
+            opcUaUsername: String(form.opcUaUsername),
+            opcUaPassword: String(form.opcUaPassword),
+            opcUaSecurityPolicy: Number(form.opcUaSecurityPolicy),
+            opcUaApplicationName: String(form.opcUaApplicationName),
+            opcUaSessionTimeoutMs: Number(form.opcUaSessionTimeoutMs),
+            opcUaOperationTimeoutMs: Number(form.opcUaOperationTimeoutMs),
+            opcUaAutoAcceptUntrusted: Number(form.opcUaAutoAcceptUntrusted) === 1 ? true : false,
+            opcUaDescription: String(form.opcUaDescription),
         };
     }
 

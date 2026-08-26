@@ -2,16 +2,37 @@ import { Box, Typography } from "@mui/material"
 
 interface TitleTextProps {
     title: string;
+    size?: "small" | "medium" | "large";
+    sx?: object;
 }
 
-const TitleText = ({ title }: TitleTextProps) => {
+const sizeStyles = {
+    small: {
+        fontSize: "16px",
+        height: 14,
+    },
+    medium: {
+        fontSize: "20px",
+        height: 18,
+    },
+    large: {
+        fontSize: "24px",
+        height: 22,
+    },
+};
+
+const TitleText = ({
+    title,
+    size = "medium",
+    sx = {},
+}: TitleTextProps) => {
     return (
         <Box sx={{
             display: "flex",
             alignItems: "center",
         }}>
             <Box sx={{
-                height: 16,
+                height: sizeStyles[size].height,
                 width: 5,
                 marginRight: 1,
                 backgroundColor: "semantic.brandAdaptive",
@@ -22,7 +43,7 @@ const TitleText = ({ title }: TitleTextProps) => {
                 sx={{
                     fontWeight: 600,
                     color: "semantic.brandAdaptive",
-                    fontSize: "20px",
+                    fontSize: sizeStyles[size].fontSize,
                 }}
             >
                 {title}

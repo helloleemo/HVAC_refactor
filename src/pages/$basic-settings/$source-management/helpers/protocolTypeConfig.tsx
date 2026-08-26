@@ -41,6 +41,12 @@ export const statusOption: optionType = [
     { value: 0, label: "停用" },
     { value: 1, label: "啟用" },
 ];
+
+export const booleanOption: optionType = [
+    { value: 1, label: "是" },
+    { value: 0, label: "否" },
+];
+
 export const editTypeConfig: ProtocolFields[] = [
     { key: "configName", label: "來源名稱", placeholder: "例如：HVAC 配置", required: true, type: "text" },
     { key: "sourceType", label: "來源類型", placeholder: "例如：API", required: true, type: "select", selectOptions: sourceTypeOption },
@@ -66,9 +72,20 @@ const protocolTypeConfig = (protocolType: number): ProtocolFields[] => {
         case 5: // OPC_UA
             return [
                 ...commonTypeConfig,
-                { key: "opcUaBaseUrl", label: "OPC UA Endpoint", placeholder: "opc.tcp://host:4840" },
+                { key: "opcUaEndpointUrl", label: "OPC UA Endpoint", placeholder: "opc.tcp://host:4840" },
                 { key: "opcUaUsername", label: "使用者名稱", placeholder: "可選" },
                 { key: "opcUaPassword", label: "密碼", placeholder: "可選", type: "password" },
+                { key: "opcUaSecurityPolicy", label: "安全策略", type: "number", placeholder: "例如：0" },
+                { key: "opcUaApplicationName", label: "應用程式名稱", placeholder: "例如：EnergyAI OPC UA Client" },
+                { key: "opcUaSessionTimeoutMs", label: "Session Timeout (ms)", type: "number", placeholder: "60000" },
+                { key: "opcUaOperationTimeoutMs", label: "Operation Timeout (ms)", type: "number", placeholder: "30000" },
+                {
+                    key: "opcUaAutoAcceptUntrusted",
+                    label: "自動接受不受信任憑證",
+                    placeholder: "是/否",
+                    type: "select",
+                    selectOptions: booleanOption,
+                },
                 { key: "opcUaDescription", label: "描述", placeholder: "可選" },
             ];
         default:

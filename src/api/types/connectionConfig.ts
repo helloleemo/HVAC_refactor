@@ -33,9 +33,14 @@ interface ConnectionConfigAddRequest {
 // OPCUA details
 interface OPCUADetail {
     "$protocol": 5;
-    opcUaBaseUrl: string;
+    opcUaEndpointUrl: string;
     opcUaUsername: string;
     opcUaPassword: string;
+    opcUaSecurityPolicy: number;
+    opcUaApplicationName: string;
+    opcUaSessionTimeoutMs: number;
+    opcUaOperationTimeoutMs: number;
+    opcUaAutoAcceptUntrusted: boolean;
     opcUaDescription: string;
 }
 
@@ -49,9 +54,11 @@ interface APIDetail {
     apiAuthType: number;
     apiUsername: string;
     apiPassword: string;
-    apiKey: string | null;
+    apiKey: string;
     apiTimeoutSeconds: number;
-    apiDescription: string | null;
+    apiDescription: string;
+
+
 }
 
 // response types

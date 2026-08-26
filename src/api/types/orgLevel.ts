@@ -1,19 +1,20 @@
 import type { StatusTypes, TranslationResponse } from "./shared";
 
 export interface OrgLevelItem {
-    icon: string;
-    status: StatusTypes;
-    depth: number;
-    orgTypeId: string;
-    id: string;
-    displayName: string;
-    description: string;
-    parentId: string | null;
-    typeCode: string;
+    icon: string,
+    status: StatusTypes,
+    depth: number,
+    orgTypeId: string,
+    id: string,
+    displayName: string,
+    description: string,
+    parentId: string | null,
+    typeCode: string,
+    children: OrgLevelItem[]
 }
 
 export interface OrgLevelDetail extends Omit<OrgLevelItem, "typeCode"> {
-    metadata: string;
+    // metadata: string;
     createdAt: string;
     updatedAt: string;
     userIds: string[];

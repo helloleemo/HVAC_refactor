@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import SectionLayout from "@/components/SectionLayout";
 import TitleText from "@/components/TitleText";
 import SearchBar from "@/components/SearchBar";
-import useSearchFilter from "@/hooks/useSearchFilter";
 import useCrudOperationState from "@/hooks/useCrudOperationState";
 import useDialogTarget from "@/hooks/useDialogTarget";
 import useOpenDialog from "@/hooks/useOpenDialog";
@@ -17,6 +16,7 @@ import ScheduleAddDialog from "./components/ScheduleAddDialog";
 
 const ScanRateSettingManagement = () => {
     const [scanRates, setScanRates] = useState<ScheduledTaskItem[]>([])
+    const [searchValue, setSearchValue] = useState("")
     const { isSubmitting, setIsSubmitting, isDeleting, setIsDeleting, isLoading, withLoading } = useCrudOperationState()
     const { target, setTarget, clearTarget } = useDialogTarget<ScheduledTaskItem, "view" | "edit" | "delete">()
     const { open, openDialog, closeDialog } = useOpenDialog({
@@ -26,23 +26,32 @@ const ScanRateSettingManagement = () => {
         delete: false,
     });
 
-    const { searchValue, handleSearchChange, filteredItems: filteredScanRates } = useSearchFilter({
-        items: scanRates,
-        fields: ["taskName", "cronExpression"],
-    });
+    const normalizedSearchValue = searchValue.trim();
 
-    const getScanRates = async () => {
+    const getScanRates = async (keyword = normalizedSearchValue) => {
         await withLoading(async () => {
-            const data = await scheduleTaskService.getList();
+            const query = {
+                ...(keyword ? { taskName: keyword } : {}),
+            }
+            const data = await scheduleTaskService.getList(query);
+
             setScanRates(data)
-            console.log('data', data)
         })
     }
 
     useEffect(() => {
-        getScanRates();
+        const timerId = window.setTimeout(() => {
+            void getScanRates(normalizedSearchValue)
+        }, 300)
 
-    }, [])
+        return () => {
+            window.clearTimeout(timerId)
+        }
+    }, [normalizedSearchValue])
+
+    const handleSearchChange = (value: string) => {
+        setSearchValue(value)
+    }
 
     const handleOpenCreateDialog = () => {
         openDialog("create")
@@ -137,7 +146,7 @@ const ScanRateSettingManagement = () => {
                     <SearchBar
                         value={searchValue}
                         onChange={handleSearchChange}
-                        placeholder="搜尋任務名稱、排程週期"
+                        placeholder="搜尋任務名稱"
                         sx={{ width: 280 }}
                     />
                     <Button
@@ -151,7 +160,7 @@ const ScanRateSettingManagement = () => {
 
             <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                 <ScanRateDataGrid
-                    rows={filteredScanRates}
+                    rows={scanRates}
                     loading={isLoading}
                     onView={handleOpenViewDialog}
                     onEdit={handleOpenEditDialog}

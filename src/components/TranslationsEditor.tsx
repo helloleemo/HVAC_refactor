@@ -15,6 +15,7 @@ type TranslationsEditorProps = {
     descriptionLabel?: string;
     hintText?: string;
     disabled?: boolean;
+    showDescription?: boolean;
 };
 
 const TranslationsEditor = ({
@@ -24,6 +25,7 @@ const TranslationsEditor = ({
     descriptionLabel = "描述",
     hintText = "至少填寫英文名稱，其它語系可選填。",
     disabled = false,
+    showDescription = true,
 }: TranslationsEditorProps) => {
     const [activeLocale, setActiveLocale] = useState("en-US");
 
@@ -92,16 +94,18 @@ const TranslationsEditor = ({
                 slotProps={{ htmlInput: { maxLength: 100 } }}
             />
 
-            <TextField
-                fullWidth
-                disabled={disabled}
-                multiline
-                minRows={3}
-                label={descriptionLabel}
-                value={current.description ?? ""}
-                onChange={(event) => updateField("description", event.target.value)}
-                slotProps={{ htmlInput: { maxLength: 500 } }}
-            />
+            {showDescription ? (
+                <TextField
+                    fullWidth
+                    disabled={disabled}
+                    multiline
+                    minRows={3}
+                    label={descriptionLabel}
+                    value={current.description ?? ""}
+                    onChange={(event) => updateField("description", event.target.value)}
+                    slotProps={{ htmlInput: { maxLength: 500 } }}
+                />
+            ) : null}
         </Box>
     );
 };

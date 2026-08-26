@@ -12,6 +12,7 @@ const SectionLayoutRoot = styled(Box)(({ theme }) => ({
     flexDirection: "column",
 }));
 
+
 const SectionLayout = ({ children }: PropsWithChildren) => {
     return (
         <SectionLayoutRoot>

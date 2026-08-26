@@ -4,7 +4,7 @@ import type { OPCUAConnectionConfigDetail, APIConnectionConfigDetail, Connection
 
 
 export const connectionConfigService = {
-    getList: async (query?: PaginationParams) => {
+    getList: async (query?: { page?: number; pageSize?: number; configName?: string; sourceType?: number; protocolType?: number }) => {
         return GET<PaginationResponse<ConnectionConfigItem>>({
             endpoint: API_ENDPOINTS.CONNECTION_CONFIG_LIST,
             query: query,

@@ -1,5 +1,5 @@
 import Box from "@mui/material/Box";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
@@ -31,6 +31,8 @@ const LEVEL_TITLES: Record<number, string> = {
     3: "廠區",
     4: "方案",
 };
+
+type SelectionByDepth = Record<number, string>;
 
 type LevelState = {
     depth: number;
@@ -121,17 +123,26 @@ const OptionsRender = ({ title, options, value, onChange, loading = false, showA
 const HierarchyOptions = ({ onSelectionChange }: HierarchyOptionsProps) => {
     const { anchorEl, open, handleClick, handleClose } = useMenuToggle();
     const navigate = useNavigate();
-    const navigatedSchemeIdRef = useRef<string | null>(null);
 
-    // startDepth = the highest level this account can see (returned by the
-    // parent-less call). It may be 1 (公司) or deeper (e.g. 3 = 廠區) depending
-    // on the account's permissions, so the menu should start from there.
+    const [rootItems, setRootItems] = useState<OrgLevelItem[]>([]);
     const [startDepth, setStartDepth] = useState<number | null>(null);
-    const [levels, setLevels] = useState<LevelState[]>([]);
-    const [pendingDepth, setPendingDepth] = useState<number | null>(null);
+    const [selectedByDepth, setSelectedByDepth] = useState<SelectionByDepth>({});
     const [initializing, setInitializing] = useState(true);
 
-    // Fetch the top-most level accessible to the account (no parent_id).
+    const getListAtDepth = (depth: number, selection: SelectionByDepth): OrgLevelItem[] => {
+        if (startDepth === null || depth < startDepth) return [];
+
+        let currentList = rootItems;
+        for (let currentDepth = startDepth; currentDepth < depth; currentDepth += 1) {
+            const currentId = selection[currentDepth] ?? currentList[0]?.id ?? "";
+            const currentItem = currentList.find((item) => item.id === currentId) ?? currentList[0];
+            currentList = currentItem?.children ?? [];
+            if (!currentItem) return [];
+        }
+
+        return currentList;
+    };
+
     useEffect(() => {
         let cancelled = false;
 
@@ -140,14 +151,25 @@ const HierarchyOptions = ({ onSelectionChange }: HierarchyOptionsProps) => {
             try {
                 const data = await orgLevelService.getList();
                 if (cancelled) return;
+
                 const depth = data[0]?.depth ?? 1;
                 setStartDepth(depth);
-                setLevels([{ depth, list: data, selectedId: data[0]?.id ?? "" }]);
+                setRootItems(data);
+
+                const defaultSelection: SelectionByDepth = {};
+                let currentList = data;
+                for (let currentDepth = depth; currentDepth <= MAX_DEPTH && currentList.length > 0; currentDepth += 1) {
+                    const firstItem = currentList[0];
+                    defaultSelection[currentDepth] = firstItem.id;
+                    currentList = firstItem.children ?? [];
+                }
+                setSelectedByDepth(defaultSelection);
             } catch (error) {
                 console.error("Get org level list error:", error);
                 if (!cancelled) {
                     setStartDepth(1);
-                    setLevels([]);
+                    setRootItems([]);
+                    setSelectedByDepth({});
                 }
             } finally {
                 if (!cancelled) setInitializing(false);
@@ -160,87 +182,65 @@ const HierarchyOptions = ({ onSelectionChange }: HierarchyOptionsProps) => {
         };
     }, []);
 
-    // Cascade: whenever the deepest loaded level has a selection and hasn't
-    // reached MAX_DEPTH yet, fetch its children as the next level.
-    useEffect(() => {
-        const last = levels[levels.length - 1];
-        if (!last || last.depth >= MAX_DEPTH || !last.selectedId) {
-            setPendingDepth(null);
-            return;
-        }
+    const levels = useMemo<LevelState[]>(() => {
+        if (startDepth === null) return [];
 
-        let cancelled = false;
-        const nextDepth = last.depth + 1;
-        setPendingDepth(nextDepth);
+        const result: LevelState[] = [];
+        let currentList = rootItems;
 
-        const fetchNext = async () => {
-            let data: OrgLevelItem[] = [];
-            try {
-                data = await orgLevelService.getList({ parent_id: last.selectedId });
-            } catch (error) {
-                console.error("Get org level list error:", error);
-                data = [];
+        for (let depth = startDepth; depth <= MAX_DEPTH; depth += 1) {
+            const selectedId = selectedByDepth[depth] ?? currentList[0]?.id ?? "";
+            result.push({ depth, list: currentList, selectedId });
+
+            if (depth === MAX_DEPTH) break;
+
+            const selectedItem = currentList.find((item) => item.id === selectedId) ?? currentList[0];
+            const children = selectedItem?.children ?? [];
+            if (children.length === 0) {
+                result.push({ depth: depth + 1, list: [], selectedId: "" });
+                break;
             }
 
-            if (cancelled) return;
-            // append the level even when empty/failed so the column still
-            // renders and shows "No data" instead of disappearing
-            setLevels((prev) => {
-                const currentLast = prev[prev.length - 1];
-                // ignore stale response if the selection changed while fetching
-                if (!currentLast || currentLast.depth !== last.depth || currentLast.selectedId !== last.selectedId) {
-                    return prev;
-                }
-                return [...prev, { depth: nextDepth, list: data, selectedId: data[0]?.id ?? "" }];
-            });
-            setPendingDepth(null);
-        };
+            currentList = children;
+        }
 
-        fetchNext();
-        return () => {
-            cancelled = true;
-        };
-    }, [levels]);
+        return result;
+    }, [rootItems, selectedByDepth, startDepth]);
 
     useEffect(() => {
         onSelectionChange?.(levels.map((level) => ({ depth: level.depth, id: level.selectedId })));
     }, [levels, onSelectionChange]);
 
-    // Navigate into the org-scoped route as soon as a 方案 (depth 4) is
-    // selected - whether it's the first one auto-selected on initial load,
-    // or one picked manually from the last column.
-    useEffect(() => {
-        const last = levels[levels.length - 1];
-        if (!last || last.depth !== MAX_DEPTH || !last.selectedId) return;
-        if (navigatedSchemeIdRef.current === last.selectedId) return;
-
-        navigatedSchemeIdRef.current = last.selectedId;
-        navigate(PATHS.scheduleManagementByOrg(last.selectedId));
-    }, [levels, navigate]);
-
-    // Dead end: the deepest reached level has no data at all, meaning the
-    // default (first-item) path never reaches a 方案. Show the blank
-    // no-access page instead of leaving the user on a stale route.
-    useEffect(() => {
-        if (initializing || pendingDepth !== null) return;
-        const last = levels[levels.length - 1];
-        if (last && last.list.length > 0) return;
-
-        navigatedSchemeIdRef.current = null;
-        navigate(PATHS.noAccess, { replace: true });
-    }, [initializing, pendingDepth, levels, navigate]);
-
     const handleSelectAtDepth = (depth: number, value: string) => {
-        setLevels((prev) => {
-            const idx = prev.findIndex((level) => level.depth === depth);
-            if (idx === -1) return prev;
-            // truncate deeper levels so the cascade effect re-fetches them
-            const truncated = prev.slice(0, idx + 1);
-            truncated[idx] = { ...truncated[idx], selectedId: value };
-            return truncated;
+        setSelectedByDepth((prev) => {
+            if (startDepth === null) return prev;
+
+            const next: SelectionByDepth = {};
+            for (let currentDepth = startDepth; currentDepth < depth; currentDepth += 1) {
+                if (prev[currentDepth]) {
+                    next[currentDepth] = prev[currentDepth];
+                    continue;
+                }
+
+                const list = getListAtDepth(currentDepth, next);
+                if (list[0]?.id) {
+                    next[currentDepth] = list[0].id;
+                }
+            }
+
+            next[depth] = value;
+
+            for (let currentDepth = depth + 1; currentDepth <= MAX_DEPTH; currentDepth += 1) {
+                const list = getListAtDepth(currentDepth, next);
+                if (list.length === 0) break;
+                next[currentDepth] = list[0].id;
+            }
+
+            return next;
         });
 
         if (depth === MAX_DEPTH) {
+            navigate(PATHS.scheduleManagementByOrg(value));
             handleClose("hierarchy");
         }
     };
@@ -259,16 +259,6 @@ const HierarchyOptions = ({ onSelectionChange }: HierarchyOptionsProps) => {
     };
 
     const isOpen = Boolean(open.hierarchy);
-
-    // depths to render: from startDepth up to whichever depth is currently
-    // loaded or being fetched (columns appear progressively as data arrives)
-    const maxRenderedDepth = pendingDepth ?? levels[levels.length - 1]?.depth ?? startDepth ?? MAX_DEPTH;
-    const renderedDepths: number[] = [];
-    if (startDepth !== null) {
-        for (let depth = startDepth; depth <= Math.min(maxRenderedDepth, MAX_DEPTH); depth += 1) {
-            renderedDepths.push(depth);
-        }
-    }
 
     return (
         <>
@@ -321,19 +311,15 @@ const HierarchyOptions = ({ onSelectionChange }: HierarchyOptionsProps) => {
                             </Box>
                         ) : (
                             <Box sx={{ display: "flex", gap: 4, alignItems: "flex-start" }}>
-                                {renderedDepths.map((depth) => {
-                                    const level = levels.find((l) => l.depth === depth);
-                                    const isPending = depth === pendingDepth && !level;
-
+                                {levels.map((level) => {
                                     return (
                                         <OptionsRender
-                                            key={depth}
-                                            title={LEVEL_TITLES[depth] ?? `Level ${depth}`}
-                                            options={level ? toOptions(level.list) : []}
-                                            value={level?.selectedId ?? ""}
-                                            onChange={(value) => handleSelectAtDepth(depth, value)}
-                                            loading={isPending}
-                                            showArrow={depth !== MAX_DEPTH}
+                                            key={level.depth}
+                                            title={LEVEL_TITLES[level.depth] ?? `Level ${level.depth}`}
+                                            options={toOptions(level.list)}
+                                            value={level.selectedId}
+                                            onChange={(value) => handleSelectAtDepth(level.depth, value)}
+                                            showArrow={level.depth !== MAX_DEPTH}
                                         />
                                     );
                                 })}

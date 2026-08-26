@@ -102,7 +102,7 @@ const EquipmentTypeEditDialog = ({
 
     const canSubmit = useMemo(() => {
         const en = form.translations.find((item) => item.locale === "en-US");
-        return form.categoryCode.trim() !== "" && !!en?.displayName.trim();
+        return !!en?.displayName.trim();
     }, [form.categoryCode, form.translations]);
 
     const handleChange = <K extends keyof EquipmentTypeFormState>(key: K, value: EquipmentTypeFormState[K]) => {
@@ -149,7 +149,7 @@ const EquipmentTypeEditDialog = ({
 
                     <TextField
                         fullWidth
-                        required
+                        // required
                         label="類型代碼"
                         value={form.categoryCode}
                         onChange={(event) => handleChange("categoryCode", event.target.value)}

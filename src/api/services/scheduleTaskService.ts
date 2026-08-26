@@ -6,12 +6,12 @@ import type {
     ScheduledTaskTagItem,
     ScheduledTaskUpdateRequest,
 } from "@/api/types/scheduleTask"
-import type { PaginationResponse } from "@/api/types"
 
 export const scheduleTaskService = {
-    getList: async () => {
+    getList: async (query?: { taskName?: string }) => {
         return GET<ScheduledTaskItem[]>({
             endpoint: API_ENDPOINTS.SCHEDULED_TASK_LIST,
+            query: query,
         })
     },
     getTaskTags: async (query: { id: string } & PaginationParams) => {

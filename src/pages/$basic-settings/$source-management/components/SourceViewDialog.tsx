@@ -55,16 +55,18 @@ const SourceViewDialog = ({ dialogOpen, onClose, source }: SourceViewDialogProps
 
     const getFieldValue = (fieldKey: string, data: SourceDetail): string | number => {
         const formatter = fieldFormatters[fieldKey];
+        // console.log("getFieldValue", fieldKey, data, formatter);
         if (formatter) return formatter(data);
 
         const rawValue = (data as unknown as Record<string, unknown>)[fieldKey];
 
-        if (rawValue === null || rawValue === undefined || rawValue === "") {
+        if (rawValue == null || rawValue === undefined || rawValue === "") {
             return "-";
         }
-
-        if (typeof rawValue === "string" || typeof rawValue === "number") {
+        else if (typeof rawValue === "string" || typeof rawValue === "number") {
             return rawValue;
+        } else if (typeof rawValue === "boolean") {
+            return rawValue ? "是" : "否";
         }
 
         return JSON.stringify(rawValue);
@@ -76,6 +78,7 @@ const SourceViewDialog = ({ dialogOpen, onClose, source }: SourceViewDialogProps
             const selectedProtocolFields = protocolTypeConfig(data.protocolType);
             setDetailData(data);
             setFields(selectedProtocolFields);
+            console.log("Source detail fetched:", fields, data);
         })
     }
 

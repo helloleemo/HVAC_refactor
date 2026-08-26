@@ -6,8 +6,8 @@ import NoAccessPage from "@/pages/NoAccessPage";
 // import BasicSettingsScheduleManagementPage from "@/pages/menu/BasicSettingsScheduleManagementPage";
 // import BasicSettingsSourceManagementPage from "@/pages/menu/BasicSettingsSourceManagementPage";
 // import BasicSettingsEquipmentTypeManagementPage from "@/pages/menu/BasicSettingsEquipmentTypeManagementPage";
-import BasicSettingsTagManagementPage from "@/pages/menu/BasicSettingsTagManagementPage";
-import BasicSettingsEquipmentManagementPage from "@/pages/menu/BasicSettingsEquipmentManagementPage";
+// import BasicSettingsTagManagementPage from "@/pages/menu/BasicSettingsTagManagementPage";
+// import BasicSettingsEquipmentManagementPage from "@/pages/menu/BasicSettingsEquipmentManagementPage";
 import ChillerParameterPage from "@/pages/menu/ChillerParameterPage";
 import EquipmentEfficiencyPage from "@/pages/menu/EquipmentEfficiencyPage";
 import OperationFaultPage from "@/pages/menu/OperationFaultPage";
@@ -26,6 +26,7 @@ import ScanRateSettingManagement from "@/pages/$basic-settings/$schedule-managem
 import SourceManagement from "@/pages/$basic-settings/$source-management/SourceManagement";
 import EquipmentTypeManagement from "@/pages/$basic-settings/$equipment-type-management/EquipmentTypeManagement";
 import EquipmentManagement from "@/pages/$basic-settings/$equipment-management/EquipmentManagement";
+import EquipmentDetails from "@/pages/$basic-settings/$equipment-management/[id]/EquipmentDetails";
 import TagManagement from "@/pages/$basic-settings/tag-management/TagManagement";
 
 const orgScopedRoutes: RouteObject[] = [
@@ -44,6 +45,10 @@ const orgScopedRoutes: RouteObject[] = [
     {
         path: `${PATHS.basicSettings}/${PATHS.equipmentManagement}`,
         element: <EquipmentManagement />,
+    },
+    {
+        path: `${PATHS.basicSettings}/${PATHS.equipmentManagement}/:id`,
+        element: <EquipmentDetails />,
     },
     {
         path: `${PATHS.basicSettings}/${PATHS.tagManagement}`,

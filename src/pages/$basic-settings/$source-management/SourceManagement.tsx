@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import SectionLayout from "@/components/SectionLayout";
 import type { ConnectionConfigItem, OPCUAConnectionConfigAddRequest, APIConnectionConfigAddRequest, OPCUAConnectionConfigUpdateRequest, APIConnectionConfigUpdateRequest } from "@/api/types/connectionConfig"
 import SearchBar from "@/components/SearchBar";
-import useSearchFilter from "@/hooks/useSearchFilter";
 import useCrudOperationState from "@/hooks/useCrudOperationState";
 import useDialogTarget from "@/hooks/useDialogTarget";
 import useOpenDialog from "@/hooks/useOpenDialog";
@@ -14,11 +13,15 @@ import SourceViewDialog from "./components/SourceViewDialog"
 import SourceAddDialog from "./components/SourceAddDialog"
 import SourceEditDialog from "./components/SourceEditDialog"
 import TitleText from "@/components/TitleText";
+import useDataGridPagination from "@/hooks/useDataGridPagination";
 
 const SourceManagement = () => {
     const [sources, setSources] = useState<ConnectionConfigItem[]>([])
+    const [rowCount, setRowCount] = useState(0)
+    const [searchValue, setSearchValue] = useState("")
     const [deleteError, setDeleteError] = useState("")
     const { isSubmitting, setIsSubmitting, isDeleting, setIsDeleting, isLoading, withLoading } = useCrudOperationState()
+    const { paginationModel, setPaginationModel } = useDataGridPagination()
     const { target, setTarget, clearTarget } = useDialogTarget<ConnectionConfigItem, "view" | "edit" | "delete">()
     const { open, openDialog, closeDialog } = useOpenDialog({
         create: false,
@@ -27,21 +30,39 @@ const SourceManagement = () => {
         delete: false,
     });
 
-    const { searchValue, handleSearchChange, filteredItems: filteredSources } = useSearchFilter({
-        items: sources,
-        fields: ["configName", "refId"],
-    });
+    const normalizedSearchValue = searchValue.trim();
 
-    const getData = async () => {
+    const getSources = async (keyword = normalizedSearchValue, page = paginationModel.page, pageSize = paginationModel.pageSize) => {
         await withLoading(async () => {
-            const data = await connectionConfigService.getList();
+            const query = {
+                page: page + 1,
+                pageSize,
+                ...(keyword ? { configName: keyword } : {}),
+            }
+            const data = await connectionConfigService.getList(query);
             setSources(data.items)
+            setRowCount(data.total)
         })
     }
 
     useEffect(() => {
-        getData();
-    }, [])
+        const timerId = window.setTimeout(() => {
+            void getSources(normalizedSearchValue, paginationModel.page, paginationModel.pageSize)
+        }, 300)
+
+        return () => {
+            window.clearTimeout(timerId)
+        }
+    }, [normalizedSearchValue, paginationModel.page, paginationModel.pageSize])
+
+    const resetToFirstPageOrRefresh = async () => {
+        if (paginationModel.page === 0) {
+            await getSources();
+            return;
+        }
+
+        setPaginationModel((prev) => ({ ...prev, page: 0 }));
+    }
 
     const handleOpenCreateDialog = () => {
         openDialog("create")
@@ -62,7 +83,7 @@ const SourceManagement = () => {
                 Number(payload.protocolType ?? 0),
             )
             handleCloseCreateDialog()
-            await getData()
+            await resetToFirstPageOrRefresh()
         } finally {
             setIsSubmitting(false)
         }
@@ -99,7 +120,7 @@ const SourceManagement = () => {
                 payload as Partial<OPCUAConnectionConfigUpdateRequest | APIConnectionConfigUpdateRequest>,
             )
             handleCloseEditDialog()
-            await getData()
+            await getSources()
         } finally {
             setIsSubmitting(false)
         }
@@ -127,12 +148,17 @@ const SourceManagement = () => {
             await connectionConfigService.delete(target.delete.id)
             closeDialog("delete")
             clearTarget("delete")
-            await getData()
+            await resetToFirstPageOrRefresh()
         } catch {
             setDeleteError("刪除失敗，請稍後再試。")
         } finally {
             setIsDeleting(false)
         }
+    }
+
+    const handleSearchChange = (value: string) => {
+        setSearchValue(value)
+        setPaginationModel((prev) => ({ ...prev, page: 0 }))
     }
 
     return (
@@ -150,7 +176,7 @@ const SourceManagement = () => {
                     <SearchBar
                         value={searchValue}
                         onChange={handleSearchChange}
-                        placeholder="搜尋來源名稱、Ref ID"
+                        placeholder="搜尋來源名稱"
                         sx={{ width: 280 }}
                     />
 
@@ -165,8 +191,11 @@ const SourceManagement = () => {
 
             <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                 <SourceDataGrid
-                    rows={filteredSources}
+                    rows={sources}
                     loading={isLoading}
+                    rowCount={rowCount}
+                    paginationModel={paginationModel}
+                    onPaginationModelChange={setPaginationModel}
                     onView={handleOpenViewDialog}
                     onEdit={handleOpenEditDialog}
                     onDelete={handleOpenDeleteDialog}

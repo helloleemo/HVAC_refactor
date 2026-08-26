@@ -4,11 +4,14 @@ import type { ConnectionConfigItem } from "@/api/types/connectionConfig";
 import { protocolTypeLabelMap, sourceTypeLabelMap, statusLabelMap } from "@/api/types/shared";
 import createDataGridActionsColumn from "@/helpers/createDataGridActionsColumn";
 import formatDateTime from "@/helpers/formatDateTime";
-import useDataGridPagination from "@/hooks/useDataGridPagination";
+import type { GridPaginationModel } from "@mui/x-data-grid";
 
 type SourceDataGridProps = {
     rows?: ConnectionConfigItem[];
     loading?: boolean;
+    rowCount: number;
+    paginationModel: GridPaginationModel;
+    onPaginationModelChange: (model: GridPaginationModel) => void;
     onView?: (row: ConnectionConfigItem) => void;
     onEdit?: (row: ConnectionConfigItem) => void;
     onDelete?: (row: ConnectionConfigItem) => void;
@@ -17,11 +20,14 @@ type SourceDataGridProps = {
 const SourceDataGrid = ({
     rows = [],
     loading = false,
+    rowCount,
+    paginationModel,
+    onPaginationModelChange,
     onView,
     onEdit,
     onDelete,
 }: SourceDataGridProps) => {
-    const { paginationModel, setPaginationModel, pageSizeOptions } = useDataGridPagination();
+    const pageSizeOptions = [10, 20, 50];
     const handleViewClick = (row: ConnectionConfigItem) => {
         onView?.(row);
     };
@@ -105,8 +111,11 @@ const SourceDataGrid = ({
                 columns={columns}
                 sx={{ height: "100%", width: "100%", minHeight: 0 }}
                 loading={loading}
+                pagination
+                paginationMode="server"
+                rowCount={rowCount}
                 paginationModel={paginationModel}
-                onPaginationModelChange={setPaginationModel}
+                onPaginationModelChange={onPaginationModelChange}
                 pageSizeOptions={pageSizeOptions}
                 disableRowSelectionOnClick
                 showCellVerticalBorder

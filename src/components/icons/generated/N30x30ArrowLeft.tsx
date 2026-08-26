@@ -2,6 +2,8 @@
 import ThemedAssetIcon from "../ThemedAssetIcon";
 import darkIcon from "../svg/N30x30ArrowLeft.dark.svg";
 import lightIcon from "../svg/N30x30ArrowLeft.light.svg";
+import darkIconRaw from "../svg/N30x30ArrowLeft.dark.svg?raw";
+import lightIconRaw from "../svg/N30x30ArrowLeft.light.svg?raw";
 
 const N30x30ArrowLeft = (props: IconProps) => {
     return (
@@ -10,6 +12,8 @@ const N30x30ArrowLeft = (props: IconProps) => {
             alt="Left"
             lightSrc={lightIcon}
             darkSrc={darkIcon}
+            lightRaw={lightIconRaw}
+            darkRaw={darkIconRaw}
             defaultWidth={30}
             defaultHeight={30}
         />

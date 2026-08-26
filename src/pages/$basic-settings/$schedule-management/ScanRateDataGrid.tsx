@@ -4,8 +4,8 @@ import type { ScheduledTaskItem } from "@/api/types/scheduleTask";
 import { statusLabelMap } from "@/api/types/shared";
 import formatDateTime from "@/helpers/formatDateTime";
 import createDataGridActionsColumn from "@/helpers/createDataGridActionsColumn";
-import useDataGridPagination from "@/hooks/useDataGridPagination";
 import { cronExpressionToHumanText } from "./utils/cronExpression";
+import useDataGridPagination from "@/hooks/useDataGridPagination";
 
 type ScanRateDataGridProps = {
     rows?: ScheduledTaskItem[];
