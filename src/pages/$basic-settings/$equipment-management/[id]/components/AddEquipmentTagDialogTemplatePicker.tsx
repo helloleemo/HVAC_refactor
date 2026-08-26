@@ -54,14 +54,12 @@ const AddEquipmentTagDialogTemplatePicker = ({
                 ) : (
                     <Box sx={{ display: "grid", gap: 1.5 }}>
                         {templateParameters.map((item) => {
-                            const isSelected = selectedTemplateId === item.id;
-
                             return (
                                 <Button
                                     key={item.id}
                                     fullWidth
                                     variant="outlined"
-                                    // color={isSelected ? "primary" : "inherit"}
+                                    color={selectedTemplateId === item.id ? "primary" : "inherit"}
                                     onClick={() => {
                                         onSelectedTemplateIdChange(item.id);
                                         onSelectTemplate(item);

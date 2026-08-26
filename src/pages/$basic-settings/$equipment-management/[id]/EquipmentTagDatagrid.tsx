@@ -12,8 +12,6 @@ import useOpenDialog from "@/hooks/useOpenDialog";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
 import TagViewDialog from "./components/TagViewDialog";
 import TagEditDialog, { type TagEditPayload } from "./components/TagEditDialog";
-import Button from "@mui/material/Button";
-import AddEquipmentTagDialog from "./components/AddEquipmentTagDialog";
 
 interface EquipmentTagDatagridProps {
     equipmentId: string;
@@ -23,6 +21,9 @@ interface EquipmentTagDatagridProps {
 }
 
 const EquipmentTagDatagrid = ({ equipmentId, equipmentCategoryId, tags, onRefresh }: EquipmentTagDatagridProps) => {
+    void equipmentId;
+    void equipmentCategoryId;
+
     const { paginationModel, setPaginationModel, pageSizeOptions } = useDataGridPagination();
     const { isSubmitting, setIsSubmitting, isDeleting, setIsDeleting } = useCrudOperationState();
     const { target, setTarget, clearTarget } = useDialogTarget<any, "view" | "edit" | "delete" | "addTag">();
@@ -52,16 +53,6 @@ const EquipmentTagDatagrid = ({ equipmentId, equipmentCategoryId, tags, onRefres
         if (isSubmitting) return;
         closeDialog("edit");
         clearTarget("edit");
-    };
-
-    const handleAddTagClick = () => {
-        setTarget("addTag", equipmentId);
-        openDialog("addTag");
-    }
-
-    const handleCloseAddTagDialog = () => {
-        closeDialog("addTag");
-        clearTarget("addTag");
     };
 
     const handleSubmitEdit = async (payload: TagEditPayload) => {
@@ -170,11 +161,6 @@ const EquipmentTagDatagrid = ({ equipmentId, equipmentCategoryId, tags, onRefres
 
     return (
         <Box sx={{ width: "100%", height: "100%", minHeight: 0, display: "flex", flexDirection: "column" }}>
-            <Button
-                onClick={handleAddTagClick}
-                variant="outlined"
-                sx={{ mb: 1.5, alignSelf: "flex-end" }}
-            >新增設備點位</Button>
             <DataGrid
                 rows={tags}
                 columns={columns}
@@ -209,13 +195,6 @@ const EquipmentTagDatagrid = ({ equipmentId, equipmentCategoryId, tags, onRefres
                 onCancel={handleCloseDeleteDialog}
                 onConfirm={handleConfirmDelete}
                 isDeleting={isDeleting}
-            />
-            <AddEquipmentTagDialog
-                dialogOpen={Boolean(open.addTag)}
-                equipmentId={equipmentId}
-                equipmentCategoryId={equipmentCategoryId}
-                onClose={handleCloseAddTagDialog}
-                onRefresh={onRefresh}
             />
         </Box>
     );

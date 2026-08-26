@@ -134,23 +134,28 @@ const AddEquipmentTagDialogCustomSetting = ({
                     placeholder="例如：LOG([室外溫度]) + [出水溫度]"
                 />
 
+
                 {formulaEntries.length > 0 ? (
                     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, my: 2 }}>
+
                         {formulaEntries.map((entry) => {
                             if (entry.kind === "text") {
                                 return (
-                                    <Typography
-                                        key={entry.id}
-                                        component="span"
-                                        sx={{
-                                            fontSize: 14,
-                                            lineHeight: 1.6,
-                                            color: "text.primary",
-                                            whiteSpace: "pre-wrap",
-                                        }}
-                                    >
-                                        {entry.label}
-                                    </Typography>
+                                    <>
+                                        <Typography
+                                            key={entry.id}
+                                            component="span"
+                                            sx={{
+                                                fontSize: 14,
+                                                lineHeight: 1.6,
+                                                color: "text.primary",
+                                                whiteSpace: "pre-wrap",
+                                            }}
+                                        >
+                                            {entry.label}
+                                        </Typography>
+
+                                    </>
                                 );
                             }
 
@@ -171,10 +176,35 @@ const AddEquipmentTagDialogCustomSetting = ({
                                     variant={editingFormulaTagId === entry.tagId ? "filled" : "outlined"}
                                 />
                             );
+
                         })}
+
+                        <Box sx={{
+                            display: "block",
+                            width: "100%",
+                        }}>
+                            <Typography
+                                sx={{
+                                    fontSize: 14,
+                                    lineHeight: 1.6,
+                                    color: "text.secondary",
+                                    whiteSpace: "pre-wrap",
+                                }}
+                            >請點擊<Chip
+                                    color="warning"
+                                    variant="outlined"
+                                    label="點位"
+                                    sx={{
+                                        fontSize: 11.5,
+                                        // px: 0.1
+                                        height: 20,
+                                        marginX: 1
+                                    }}
+                                />輸入供驗證公式的數值
+                            </Typography>
+                        </Box>
                     </Box>
                 ) : null}
-
                 {editingFormulaTagId ? (
                     <Box sx={{ mb: 2 }}>
                         <TextField
@@ -193,10 +223,13 @@ const AddEquipmentTagDialogCustomSetting = ({
                             label="輸入數值"
                             placeholder="請輸入數值"
                         />
+
                     </Box>
                 ) : null}
 
-                <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 2 }}>
+
+
+                <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 2, mt: 1 }}>
                     <Button variant="text" onClick={onResetFormula}>
                         清空
                     </Button>

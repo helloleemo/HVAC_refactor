@@ -58,7 +58,7 @@ export const tagService = {
     },
     validateFormula: async (data: TagValidateFormulaRequest) => {
         return POST<string>({
-            endpoint: API_ENDPOINTS.TAG_VALIDATE_FORMULAR,
+            endpoint: API_ENDPOINTS.TAG_VALIDATE_FORMULA,
             body: data,
         })
     }

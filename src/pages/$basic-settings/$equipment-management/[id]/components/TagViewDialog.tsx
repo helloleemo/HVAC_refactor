@@ -34,6 +34,19 @@ const Row = ({ label, value }: { label: string; value?: string | number | null }
     </Box>
 );
 
+const formatFormulaForDisplay = (
+    formula: string | null | undefined,
+    formulaTagLookup?: Record<string, string> | null,
+) => {
+    if (!formula) return "-";
+    if (!formulaTagLookup) return formula;
+
+    return formula.replace(/\[([^\]]+)\]/g, (match, tagId: string) => {
+        const tagName = formulaTagLookup[tagId];
+        return tagName ? tagName : match;
+    });
+};
+
 const TagViewDialog = ({ dialogOpen, onClose, tag }: TagViewDialogProps) => {
     const [detail, setDetail] = useState<TagDetail | null>(null);
     const [isFetching, setIsFetching] = useState(false);
@@ -97,7 +110,13 @@ const TagViewDialog = ({ dialogOpen, onClose, tag }: TagViewDialogProps) => {
                         <Divider />
                         <Row label="點位路徑" value={detail.tagPath} />
                         <Divider />
-                        <Row label="公式" value={detail.formula} />
+                        <Row
+                            label="公式"
+                            value={formatFormulaForDisplay(
+                                detail.formula,
+                                detail.formulaTagLookup as Record<string, string> | null,
+                            )}
+                        />
                         <Divider />
                         <Row label="資料來源" value={detail.connectionConfig?.configName} />
                         <Divider />

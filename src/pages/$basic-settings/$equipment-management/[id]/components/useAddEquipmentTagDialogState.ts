@@ -601,6 +601,8 @@ export const useAddEquipmentTagDialogState = ({
             setErrorText("");
             setSubmittingCardIds((prev) => ({ ...prev, [cardId]: true }));
 
+
+            // 來源的payload
             const payload: TagAddRequest = {
                 equipmentId,
                 scheduledTaskId: card.setting.scheduledTaskId,
@@ -608,8 +610,12 @@ export const useAddEquipmentTagDialogState = ({
                 tagType: card.setting.mode === "source" ? 2 : 9,
                 formula: card.setting.mode === "custom" ? card.setting.formula : "",
                 formulaTags: card.setting.mode === "custom" ? JSON.stringify(card.setting.formulaTagIds) : "",
-                formulaTagLookup: card.setting.mode === "custom" ? JSON.stringify(card.setting.formulaTagLookup) : "",
-                metadata: DEFAULT_METADATA,
+                formulaTagLookup: card.setting.mode === "custom"
+                    ? Object.fromEntries(
+                        card.setting.formulaTagIds.map((id) => [id, formulaTagLookup[id] || id])
+                    )
+                    : null,
+                metadata: card.setting.mode === "source" ? DEFAULT_METADATA : "",
                 unit: card.unit,
                 aiTraining: AiTrainingFlagNum.NO,
                 status: ConfigStatusNum.ENABLED,
@@ -633,7 +639,7 @@ export const useAddEquipmentTagDialogState = ({
             )));
         } catch (error) {
             console.error("Failed to add equipment tag from card", error);
-            setErrorText("新增點位失敗，請確認卡片設定後再試。");
+            setErrorText(`新增點位失敗：${error instanceof Error ? error.message : String(error)}`);
         } finally {
             setSubmittingCardIds((prev) => ({ ...prev, [cardId]: false }));
         }

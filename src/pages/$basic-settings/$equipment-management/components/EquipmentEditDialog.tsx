@@ -25,7 +25,7 @@ type EquipmentEditPayload = {
 type EquipmentEditDialogProps = {
     dialogOpen: boolean;
     onClose: () => void;
-    equipment?: EquipmentItem | null;
+    equipment?: EquipmentDetail | null;
     onSubmit: (payload: EquipmentEditPayload) => Promise<void> | void;
     submitting?: boolean;
 };
@@ -60,7 +60,7 @@ const toTranslations = (detail: EquipmentDetail): TranslationResponse[] => {
         {
             id: EMPTY_ID,
             locale: "en-US",
-            displayName: detail.name ?? "",
+            displayName: detail.displayName ?? "",
             description: detail.description ?? "",
         },
     ];
@@ -186,7 +186,7 @@ const EquipmentEditDialog = ({
                         slotProps={{ htmlInput: { maxLength: 10 } }}
                     />
 
-                    <TextField
+                    {/* <TextField
                         fullWidth
                         select
                         label="狀態"
@@ -195,7 +195,7 @@ const EquipmentEditDialog = ({
                     >
                         <MenuItem value={ConfigStatusNum.ENABLED}>{statusLabelMap[ConfigStatusNum.ENABLED]}</MenuItem>
                         <MenuItem value={ConfigStatusNum.DISABLED}>{statusLabelMap[ConfigStatusNum.DISABLED]}</MenuItem>
-                    </TextField>
+                    </TextField> */}
                 </Box>
             </DialogContent>
             <DialogActions>

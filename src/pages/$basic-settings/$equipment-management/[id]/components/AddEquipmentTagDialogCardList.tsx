@@ -97,8 +97,11 @@ const AddEquipmentTagDialogCardList = ({
                                         color="error"
                                         onClick={() => onDeleteCard(card.id)}
                                         disabled={isSubmitting}
+                                        sx={{
+                                            display: card.saved ? "none" : "inline-flex"
+                                        }}
                                     >
-                                        刪除
+                                        移除此卡片
                                     </Button>
                                 </Box>
 
@@ -119,6 +122,7 @@ const AddEquipmentTagDialogCardList = ({
                                         displayNameLabel="點位名稱"
                                         hintText="至少填寫英文名稱，其它語系可選填。"
                                         showDescription={false}
+                                        disabled={card.saved}
                                     />
                                     {card.sourceType === "template" && card.units.length > 0 ? (
                                         <TextField
@@ -127,6 +131,7 @@ const AddEquipmentTagDialogCardList = ({
                                             label="單位"
                                             value={card.unit}
                                             onChange={(event) => onChangeCardField(card.id, { unit: event.target.value })}
+                                            disabled={card.saved}
                                         >
                                             {card.units.map((unit) => (
                                                 <MenuItem key={`${card.id}-${unit}`} value={unit}>{unit}</MenuItem>
@@ -146,13 +151,16 @@ const AddEquipmentTagDialogCardList = ({
                                     </Typography>
 
                                     <Box sx={{ display: "flex", gap: 1 }}>
-                                        <Button onClick={() => onOpenSettingDialog(card.id)}>
+                                        <Button
+                                            onClick={() => onOpenSettingDialog(card.id)}
+                                            disabled={card.saved}
+                                        >
                                             設定參數值
                                         </Button>
                                         <Button
                                             variant="contained"
                                             onClick={() => onSubmitCard(card.id)}
-                                            disabled={!canSubmitCard(card) || isSubmitting}
+                                            disabled={!canSubmitCard(card) || isSubmitting || card.saved}
                                         >
                                             {isSubmitting ? "新增中..." : (card.saved ? "已新增" : "確認新增")}
                                         </Button>

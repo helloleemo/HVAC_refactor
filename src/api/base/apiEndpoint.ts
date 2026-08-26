@@ -53,7 +53,7 @@ export const API_ENDPOINTS = {
     TAG_VALUE_LATEST: "/tag/value/latest",
     TAG_VALUE_RANGE: "/tag/value/range",
     TAG: "/tag",
-    TAG_VALIDATE_FORMULAR: "/tag/validate-formular",
+    TAG_VALIDATE_FORMULA: "/tag/validate-formula",
 
     // Users
     USERS_LIST: "/users/list",

@@ -333,6 +333,7 @@ const FormulaTagTab = ({
         try {
             onError?.("");
 
+            // 自訂公式的payload
             const payload: TagAddRequest = {
                 equipmentId,
                 scheduledTaskId: selectedScheduleTaskId,
@@ -340,12 +341,13 @@ const FormulaTagTab = ({
                 tagType: 9,
                 formula: normalizeFormulaForApi,
                 formulaTags: JSON.stringify(selectedFormulaTagIds),
-                formulaTagLookup: JSON.stringify(
-                    Object.fromEntries(
-                        selectedFormulaTagIds.map((id) => [id, formulaTagLookup[id] || id]),
-                    ),
+                formulaTagLookup: Object.fromEntries(
+                    selectedFormulaTagIds.map((id) => [
+                        id,
+                        formulaTagLookup[id] || id,
+                    ]),
                 ),
-                metadata: '{"version":"1.0"}',
+                metadata: "",
                 unit: "",
                 aiTraining: AiTrainingFlagNum.NO,
                 status: ConfigStatusNum.ENABLED,
@@ -382,7 +384,7 @@ const FormulaTagTab = ({
                     >
                         {scheduleOptions.length === 0 ? (
                             <MenuItem value="" disabled>
-                                沒有可用掃描頻率
+                                沒有可用掃描頻率.....
                             </MenuItem>
                         ) : (
                             scheduleOptions.map((schedule) => (
@@ -470,6 +472,7 @@ const FormulaTagTab = ({
                                     p: 1.5,
                                     minHeight: 88,
                                     backgroundColor: "rgba(0, 0, 0, 0.01)",
+                                    mb: 5,
                                 },
                             }}
                         />

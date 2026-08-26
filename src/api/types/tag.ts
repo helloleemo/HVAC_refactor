@@ -39,7 +39,7 @@ export interface TagDetail extends TagItem {
     tagPath: string;
     formula: string;
     formulaTags: string;
-    formulaTagLookup: string;
+    formulaTagLookup: Record<string, string> | null;
     metadata: string;
     translations: TranslationResponse[];
     scheduledTask: TagScheduledTaskSummary;
@@ -52,7 +52,7 @@ export interface TagBaseRequest {
     tagType: TagTypeTypes;
     formula: string;
     formulaTags: string;
-    formulaTagLookup: string;
+    formulaTagLookup: Record<string, string> | null;
     metadata: string;
     unit: string;
     aiTraining: AiTrainingFlagTypes;

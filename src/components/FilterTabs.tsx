@@ -31,7 +31,8 @@ const FilterTabs = ({ value, onChange, tabs }: FilterTabsProps) => {
                             "&.Mui-selected": {
                                 color: theme.palette.semantic.brandAdaptive,
                             },
-                            paddingX: 2,
+                            paddingX: 1,
+                            marginRight: 1,
                             paddingY: 0
                         })}
                     />

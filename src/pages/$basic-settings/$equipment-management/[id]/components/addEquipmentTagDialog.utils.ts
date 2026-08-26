@@ -65,6 +65,19 @@ export const normalizeFormulaForApi = (formula: string, formulaTagOptions: TagIt
     });
 };
 
+export const formatFormulaForDisplay = (
+    formula: string,
+    formulaTagLookup: Record<string, string> | null | undefined,
+): string => {
+    if (!formula?.trim()) return "";
+
+    return formula.replace(/\[([^\]]+)\]/g, (_, rawToken) => {
+        const token = String(rawToken).trim();
+        const displayName = formulaTagLookup?.[token]?.trim();
+        return displayName ? `[${displayName}]` : `[${token}]`;
+    });
+};
+
 export const buildFormulaEntries = (expression: string, formulaTagOptions: TagItem[]): FormulaEntry[] => {
     if (!expression.trim()) return [];
     const mapByName = Object.fromEntries(

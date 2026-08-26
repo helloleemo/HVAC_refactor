@@ -1,6 +1,6 @@
 
 
-import { N30x30ArrowLeft } from "@/components/icons/generated";
+import { N30x30ArrowLeft, N30x30OptionsEdit } from "@/components/icons/generated";
 import SectionLayout from "@/components/SectionLayout";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -18,6 +18,8 @@ import formatDateTime from "@/helpers/formatDateTime";
 import TitleText from "@/components/TitleText";
 import useCrudOperationState from "@/hooks/useCrudOperationState";
 import EquipmentTagDatagrid from "./EquipmentTagDatagrid";
+import AddEquipmentTagDialog from "./components/AddEquipmentTagDialog";
+import EquipmentEditDialog, { type EquipmentEditPayload } from "../components/EquipmentEditDialog";
 import TrendChart from "./TrendChart";
 
 const FieldRow = ({ label, value }: { label: string; value?: ReactNode }) => (
@@ -59,7 +61,9 @@ const EquipmentDetails = () => {
     const navigate = useNavigate();
     const theme = useTheme();
     const [detail, setDetail] = useState<EquipmentDetail | null>(null);
-    const { isLoading, withLoading } = useCrudOperationState();
+    const [isAddTagDialogOpen, setIsAddTagDialogOpen] = useState(false);
+    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+    const { isLoading, isSubmitting, setIsSubmitting, withLoading } = useCrudOperationState();
     type SectionKey = "info" | "modeling" | "trend";
     const [expandedSection, setExpandedSection] = useState<SectionKey | null>("info");
 
@@ -77,7 +81,7 @@ const EquipmentDetails = () => {
 
         const fetchDetail = async () => {
             await withLoading(async () => {
-                const details = await equipmentService.getById(id, { i18n: false });
+                const details = await equipmentService.getById(id, { i18n: true });
                 if (!isActive) return;
                 setDetail(details as EquipmentDetail);
             });
@@ -100,7 +104,42 @@ const EquipmentDetails = () => {
         navigate(-1);
     };
 
-    const renderSectionHeader = (title: string, key: SectionKey) => (
+    const handleOpenAddTagDialog = () => {
+        if (!detail) return;
+        setIsAddTagDialogOpen(true);
+    };
+
+    const handleCloseAddTagDialog = () => {
+        setIsAddTagDialogOpen(false);
+    };
+
+    const handleOpenEditDialog = () => {
+        if (!detail) return;
+        setIsEditDialogOpen(true);
+    };
+
+    const handleCloseEditDialog = () => {
+        if (isSubmitting) return;
+        setIsEditDialogOpen(false);
+    };
+
+    const handleSubmitEdit = async (payload: EquipmentEditPayload) => {
+        if (!detail) return;
+
+        try {
+            setIsSubmitting(true);
+            await equipmentService.update(detail.id, {
+                ...payload,
+                imageBase64: "",
+            });
+            handleCloseEditDialog();
+            await refreshDetail();
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const renderSectionHeader = (title: string, key: SectionKey, action?: ReactNode) => (
         <Box
             onClick={() => toggleSection(key)}
             sx={{
@@ -116,7 +155,7 @@ const EquipmentDetails = () => {
 
             }}
         >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, flex: 1 }}>
                 <Box
                     sx={{
                         pl: 1,
@@ -124,29 +163,44 @@ const EquipmentDetails = () => {
                 ><TitleText title={title} size="small" /></Box>
             </Box>
 
-            <Box
-                sx={{
-                    width: 20,
-                    height: 20,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "text.secondary",
-                    transition: "transform 0.3s ease",
-                    transform: expandedSection === key ? "rotate(180deg)" : "rotate(0deg)",
-                }}
-            >
-                <Typography
-                    variant="body2"
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                {action && (
+                    <Box
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            if (typeof action === "object") {
+                                // no-op: action is rendered by caller
+                            }
+                        }}
+                    >
+                        {action}
+                    </Box>
+                )}
+
+                <Box
                     sx={{
-                        fontWeight: 700,
-                        fontSize: 18,
-                        lineHeight: 1,
-                        display: "block",
+                        width: 20,
+                        height: 20,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "text.secondary",
+                        transition: "transform 0.3s ease",
+                        transform: expandedSection === key ? "rotate(180deg)" : "rotate(0deg)",
                     }}
                 >
-                    ▾
-                </Typography>
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            fontWeight: 700,
+                            fontSize: 18,
+                            lineHeight: 1,
+                            display: "block",
+                        }}
+                    >
+                        ▾
+                    </Typography>
+                </Box>
             </Box>
         </Box>
     );
@@ -197,7 +251,19 @@ const EquipmentDetails = () => {
                             }}
                         >
                             {/* 設備資訊 */}
-                            {renderSectionHeader("設備資訊", "info")}
+                            {renderSectionHeader(
+                                "設備資訊",
+                                "info",
+                                <Button
+                                    // variant="outlined"
+                                    size="small"
+                                    onClick={handleOpenEditDialog}
+                                    disabled={!detail || isSubmitting}
+                                    sx={{ minWidth: 0, p: 0, borderRadius: 1.5 }}
+                                >
+                                    <N30x30OptionsEdit accentColor="text.secondary" />
+                                </Button>
+                            )}
                             <Collapse in={expandedSection === "info"} timeout={300} unmountOnExit>
                                 <Box sx={{
                                     p: 1,
@@ -323,19 +389,30 @@ const EquipmentDetails = () => {
                             }}
                         >
                             {/* 建模點位列表 */}
-                            {renderSectionHeader("建模點位列表", "modeling")}
+                            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+                                <Box sx={{ flex: 1 }}>
+                                    {renderSectionHeader("建模點位列表", "modeling")}
+                                </Box>
+                            </Box>
                             <Collapse in={expandedSection === "modeling"} timeout={300} unmountOnExit>
                                 <Box sx={{
                                     p: 1,
                                     bgcolor: alpha(theme.palette.background.default, 0.05),
-
                                 }}>
+                                    <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 1.5 }}>
+                                        <Button
+                                            onClick={handleOpenAddTagDialog}
+                                            variant="outlined"
+                                            disabled={!detail}
+                                        >
+                                            新增設備點位
+                                        </Button>
+                                    </Box>
                                     <Box
                                         sx={{
                                             borderRadius: 2,
                                             border: `1px dashed ${alpha(theme.palette.divider, 0.65)}`,
                                             height: `calc(85vh - 300px)`,
-                                            // overflowY: "scroll",
                                         }}
                                     >
                                         {
@@ -360,14 +437,32 @@ const EquipmentDetails = () => {
                                                         <Typography variant="body2" sx={{ color: "text.secondary" }}>
                                                             尚未有建模點位資料
                                                         </Typography>
-                                                    </Box>)
+                                                    </Box>
+                                                )
                                         }
-
-
                                     </Box>
                                 </Box>
                             </Collapse>
                         </Box>
+
+                        {detail && (
+                            <>
+                                <AddEquipmentTagDialog
+                                    dialogOpen={isAddTagDialogOpen}
+                                    equipmentId={detail.id}
+                                    equipmentCategoryId={detail.categoryId}
+                                    onClose={handleCloseAddTagDialog}
+                                    onRefresh={refreshDetail}
+                                />
+                                <EquipmentEditDialog
+                                    dialogOpen={isEditDialogOpen}
+                                    equipment={detail}
+                                    onClose={handleCloseEditDialog}
+                                    onSubmit={handleSubmitEdit}
+                                    submitting={isSubmitting}
+                                />
+                            </>
+                        )}
 
                         <Box
                             sx={{

@@ -8,6 +8,7 @@ import {
     DialogTitle,
     MenuItem,
     TextField,
+    Typography,
 } from "@mui/material";
 import { FilterTabs } from "@/components";
 import AddEquipmentTagDialogSourceSetting from "./AddEquipmentTagDialogSourceSetting";
@@ -93,80 +94,106 @@ const AddEquipmentTagDialogSettingDialog = ({ state }: AddEquipmentTagDialogSett
                     </Alert>
                 ) : null}
 
-                <Box sx={{ mt: 2 }}>
-                    <TextField
-                        select
-                        fullWidth
-                        label="掃描頻率"
-                        value={settingScheduleTaskId}
-                        onChange={(event) => setSettingScheduleTaskId(event.target.value)}
-                        disabled={isLoadingSchedules || scheduleOptions.length === 0}
-                    >
-                        {scheduleOptions.length === 0 ? (
-                            <MenuItem value="" disabled>
-                                {isLoadingSchedules ? "讀取中..." : "沒有可用掃描頻率"}
-                            </MenuItem>
-                        ) : (
-                            scheduleOptions.map((schedule) => (
-                                <MenuItem key={schedule.id} value={schedule.id}>
-                                    {schedule.taskName || schedule.cronExpression}
-                                </MenuItem>
-                            ))
-                        )}
-                    </TextField>
-                </Box>
 
                 {settingMode === "source" ? (
-                    <AddEquipmentTagDialogSourceSetting
-                        isLoadingSources={isLoadingSources}
-                        sourceOptions={sourceOptions}
-                        settingSourceId={settingSourceId}
-                        onSourceChange={setSettingSourceId}
-                        settingTagPath={settingTagPath}
-                        onTagPathChange={setSettingTagPath}
-                        isLoadingSettingTags={isLoadingSettingTags}
-                        settingTagOptions={settingTagOptions}
-                        isLoadingSettingValue={isLoadingSettingValue}
-                        settingTagValue={settingTagValue}
-                    />
+                    <>
+                        <Box sx={{ mt: 2 }}>
+                            <TextField
+                                select
+                                fullWidth
+                                label="掃描頻率"
+                                value={settingScheduleTaskId}
+                                onChange={(event) => setSettingScheduleTaskId(event.target.value)}
+                                disabled={isLoadingSchedules || scheduleOptions.length === 0}
+                            >
+                                {scheduleOptions.length === 0 ? (
+                                    <MenuItem value="" disabled>
+                                        {isLoadingSchedules ? "讀取中..." : "沒有可用掃描頻率"}
+                                    </MenuItem>
+                                ) : (
+                                    scheduleOptions.map((schedule) => (
+                                        <MenuItem key={schedule.id} value={schedule.id}>
+                                            {schedule.taskName || schedule.cronExpression}
+                                        </MenuItem>
+                                    ))
+                                )}
+                            </TextField>
+                        </Box>
+                        <AddEquipmentTagDialogSourceSetting
+                            isLoadingSources={isLoadingSources}
+                            sourceOptions={sourceOptions}
+                            settingSourceId={settingSourceId}
+                            onSourceChange={setSettingSourceId}
+                            settingTagPath={settingTagPath}
+                            onTagPathChange={setSettingTagPath}
+                            isLoadingSettingTags={isLoadingSettingTags}
+                            settingTagOptions={settingTagOptions}
+                            isLoadingSettingValue={isLoadingSettingValue}
+                            settingTagValue={settingTagValue}
+                        />
+                    </>
                 ) : (
-                    <AddEquipmentTagDialogCustomSetting
-                        isLoadingFormulaTags={isLoadingFormulaTags}
-                        formulaTagOptions={formulaTagOptions}
-                        selectedFormulaTagIds={selectedFormulaTagIds}
-                        onSelectFormulaTag={(tag) => void handleSelectFormulaTag(tag)}
-                        settingFormula={settingFormula}
-                        onFormulaChange={(value) => {
-                            setSettingFormula(value);
-                            setFormulaValidationText("");
-                            setIsFormulaValidated(false);
-                        }}
-                        formulaInputRef={formulaInputRef}
-                        formulaEntries={formulaEntries}
-                        editingFormulaTagId={editingFormulaTagId}
-                        onToggleEditFormulaTagId={(tagId) => {
-                            setEditingFormulaTagId((prev) => (prev === tagId ? null : tagId));
-                        }}
-                        onRemoveFormulaToken={handleRemoveFormulaToken}
-                        hasTagNumericValue={hasTagNumericValue}
-                        getTagInputValue={getTagInputValue}
-                        onManualValueChange={handleManualValueChange}
-                        onCommitManualValue={commitManualValue}
-                        onResetFormula={() => {
-                            setSettingFormula("");
-                            setSelectedFormulaTagIds([]);
-                            setFormulaValuesByTagId({});
-                            setManualValuesByTagId({});
-                            setEditingFormulaTagId(null);
-                            setFormulaValidationText("");
-                            setIsFormulaValidated(false);
-                        }}
-                        onAppendFormulaText={appendFormulaText}
-                        onValidateFormula={() => void handleValidateFormula()}
-                        isValidatingFormula={isValidatingFormula}
-                        formulaValidationText={formulaValidationText}
-                        isFormulaValidated={isFormulaValidated}
-                    />
+                    <>
+                        <Box sx={{ mt: 2 }}>
+                            <TextField
+                                select
+                                fullWidth
+                                label="掃描頻率"
+                                value={settingScheduleTaskId}
+                                onChange={(event) => setSettingScheduleTaskId(event.target.value)}
+                                disabled={isLoadingSchedules || scheduleOptions.length === 0}
+                            >
+                                {scheduleOptions.length === 0 ? (
+                                    <MenuItem value="" disabled>
+                                        {isLoadingSchedules ? "讀取中..." : "沒有可用掃描頻率"}
+                                    </MenuItem>
+                                ) : (
+                                    scheduleOptions.map((schedule) => (
+                                        <MenuItem key={schedule.id} value={schedule.id}>
+                                            {schedule.taskName || schedule.cronExpression}
+                                        </MenuItem>
+                                    ))
+                                )}
+                            </TextField>
+                        </Box>
+                        <AddEquipmentTagDialogCustomSetting
+                            isLoadingFormulaTags={isLoadingFormulaTags}
+                            formulaTagOptions={formulaTagOptions}
+                            selectedFormulaTagIds={selectedFormulaTagIds}
+                            onSelectFormulaTag={(tag) => void handleSelectFormulaTag(tag)}
+                            settingFormula={settingFormula}
+                            onFormulaChange={(value) => {
+                                setSettingFormula(value);
+                                setFormulaValidationText("");
+                                setIsFormulaValidated(false);
+                            }}
+                            formulaInputRef={formulaInputRef}
+                            formulaEntries={formulaEntries}
+                            editingFormulaTagId={editingFormulaTagId}
+                            onToggleEditFormulaTagId={(tagId) => {
+                                setEditingFormulaTagId((prev) => (prev === tagId ? null : tagId));
+                            }}
+                            onRemoveFormulaToken={handleRemoveFormulaToken}
+                            hasTagNumericValue={hasTagNumericValue}
+                            getTagInputValue={getTagInputValue}
+                            onManualValueChange={handleManualValueChange}
+                            onCommitManualValue={commitManualValue}
+                            onResetFormula={() => {
+                                setSettingFormula("");
+                                setSelectedFormulaTagIds([]);
+                                setFormulaValuesByTagId({});
+                                setManualValuesByTagId({});
+                                setEditingFormulaTagId(null);
+                                setFormulaValidationText("");
+                                setIsFormulaValidated(false);
+                            }}
+                            onAppendFormulaText={appendFormulaText}
+                            onValidateFormula={() => void handleValidateFormula()}
+                            isValidatingFormula={isValidatingFormula}
+                            formulaValidationText={formulaValidationText}
+                            isFormulaValidated={isFormulaValidated}
+                        />
+                    </>
                 )}
             </DialogContent>
             <DialogActions>

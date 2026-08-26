@@ -53,26 +53,30 @@ const TagValueTrendChart = ({ series, boundaries }: TagValueTrendChartProps) => 
             yAxis: series.map((s, index) => {
                 const color = getSeriesColor(index);
                 const boundary = boundaries?.[s.tagId];
+                const hasMin = boundary?.min !== undefined;
+                const hasMax = boundary?.max !== undefined;
+                const normalizedMin = hasMin && hasMax ? Math.min(boundary.min as number, boundary.max as number) : boundary?.min;
+                const normalizedMax = hasMin && hasMax ? Math.max(boundary.min as number, boundary.max as number) : boundary?.max;
                 const plotLines = [
-                    boundary?.min !== undefined
+                    normalizedMin !== undefined
                         ? {
-                              value: boundary.min,
-                              color,
-                              width: 1,
-                              dashStyle: "ShortDash" as const,
-                              zIndex: 4,
-                              label: { text: "下界", style: { color } },
-                          }
+                            value: normalizedMin,
+                            color,
+                            width: 1,
+                            dashStyle: "ShortDash" as const,
+                            zIndex: 4,
+                            label: { text: "下界", style: { color } },
+                        }
                         : undefined,
-                    boundary?.max !== undefined
+                    normalizedMax !== undefined
                         ? {
-                              value: boundary.max,
-                              color,
-                              width: 1,
-                              dashStyle: "ShortDash" as const,
-                              zIndex: 4,
-                              label: { text: "上界", style: { color } },
-                          }
+                            value: normalizedMax,
+                            color,
+                            width: 1,
+                            dashStyle: "ShortDash" as const,
+                            zIndex: 4,
+                            label: { text: "上界", style: { color } },
+                        }
                         : undefined,
                 ].filter((line): line is NonNullable<typeof line> => line !== undefined);
 
@@ -87,10 +91,11 @@ const TagValueTrendChart = ({ series, boundaries }: TagValueTrendChartProps) => 
                         ...yAxisOptions?.labels,
                         style: { ...yAxisOptions?.labels?.style, color },
                     },
+                    visible: index < 5,
                     opposite: index % 2 === 1,
                     gridLineWidth: index === 0 ? 1 : 0,
-                    softMin: boundary?.min,
-                    softMax: boundary?.max,
+                    min: normalizedMin,
+                    max: normalizedMax,
                     plotLines,
                 };
             }),
@@ -141,7 +146,7 @@ const TagValueTrendChart = ({ series, boundaries }: TagValueTrendChartProps) => 
                         name={s.unit ? `${s.name} (${s.unit})` : s.name}
                         data={s.data}
                         color={getSeriesColor(index)}
-                        options={{ yAxis: index }}
+                        options={{ yAxis: index, visible: index < 5 }}
                         events={{
                             hide: function () {
                                 this.yAxis?.update({ visible: false });
