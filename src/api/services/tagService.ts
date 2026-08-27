@@ -15,7 +15,7 @@ import type { PaginationResponse, TagTypeTypes } from "@/api/types"
 
 export const tagService = {
     // Tag 類型: 1:必要參數,2:非必要參數,9:由其他Tag公式計算(Formula), 10:輸出參數
-    getList: async (query?: { tagIds?: string[], tagType?: TagTypeTypes } & PaginationParams) => {
+    getList: async (query?: { tagIds?: string[], tagType?: TagTypeTypes, aiTraining?: number, displayName?: string, unit?: string, sortBy?: string, isAscending?: boolean, page?: number, pageSize?: number }) => {
         return GET<PaginationResponse<TagItem>>({
             endpoint: API_ENDPOINTS.TAG_LIST,
             query: query,

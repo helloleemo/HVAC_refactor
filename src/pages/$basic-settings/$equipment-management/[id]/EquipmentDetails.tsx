@@ -21,6 +21,8 @@ import EquipmentTagDatagrid from "./EquipmentTagDatagrid";
 import AddEquipmentTagDialog from "./components/AddEquipmentTagDialog";
 import EquipmentEditDialog, { type EquipmentEditPayload } from "../components/EquipmentEditDialog";
 import TrendChart from "./TrendChart";
+import { N30x30ArrowUpArrow } from "@/components/icons/generated";
+import IconButton from "@mui/material/IconButton";
 
 const FieldRow = ({ label, value }: { label: string; value?: ReactNode }) => (
     <Box
@@ -128,10 +130,13 @@ const EquipmentDetails = () => {
 
         try {
             setIsSubmitting(true);
-            await equipmentService.update(detail.id, {
-                ...payload,
-                imageBase64: "",
-            });
+            const { imageBase64, ...restPayload } = payload;
+            await equipmentService.update(
+                detail.id,
+                imageBase64
+                    ? payload
+                    : restPayload,
+            );
             handleCloseEditDialog();
             await refreshDetail();
         } finally {
@@ -163,14 +168,14 @@ const EquipmentDetails = () => {
                 ><TitleText title={title} size="small" /></Box>
             </Box>
 
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 2, pr:2 }}>
                 {action && (
                     <Box
                         onClick={(event) => {
                             event.stopPropagation();
-                            if (typeof action === "object") {
-                                // no-op: action is rendered by caller
-                            }
+                            // if (typeof action === "object") {
+                            //     // no-op: action is rendered by caller
+                            // }
                         }}
                     >
                         {action}
@@ -194,11 +199,14 @@ const EquipmentDetails = () => {
                         sx={{
                             fontWeight: 700,
                             fontSize: 18,
-                            lineHeight: 1,
+                            lineHeight: 0,
                             display: "block",
+                            
                         }}
                     >
-                        ▾
+                        {/* <IconButton> */}
+                            <N30x30ArrowUpArrow accentColor={"text.secondary"} />
+                        {/* </IconButton> */}
                     </Typography>
                 </Box>
             </Box>

@@ -3,19 +3,18 @@ import { FilterTabs } from "@/components";
 import SectionLayout from "@/components/SectionLayout";
 import TitleText from "@/components/TitleText";
 import SearchBar from "@/components/SearchBar";
+import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
 import useCrudOperationState from "@/hooks/useCrudOperationState";
+import useDialogTarget from "@/hooks/useDialogTarget";
 import { Box, Button } from "@mui/material";
 import type { EquipmentAddRequest, EquipmentItem } from "@/api/types/equipment";
 import { equipmentService } from "@/api/services/equipmentService";
 import { equipmentCategoryService } from "@/api/services/equipmentCategoryService";
 import type { EquipmentCategory } from "@/api/types/equipmentCategory";
 import EquipmentDataGrid from "./EquipmentDataGrid";
-import EquipmentViewDialog from "./components/EquipmentViewDialog";
-import EquipmentEditDialog, { type EquipmentEditPayload } from "./components/EquipmentEditDialog";
 import EquipmentAddDialog from "./components/EquipmentAddDialog";
 import useDataGridPagination from "@/hooks/useDataGridPagination";
 import useOpenDialog from "@/hooks/useOpenDialog";
-import useDialogTarget from "@/hooks/useDialogTarget";
 import type { GridSortModel } from "@mui/x-data-grid";
 import { useNavigate } from "react-router-dom";
 import PATHS from "@/routes/paths";
@@ -33,8 +32,8 @@ const EquipmentManagement = () => {
     const [selectedCategoryId, setSelectedCategoryId] = useState<string>(ALL_CATEGORY_TAB)
     const [sortModel, setSortModel] = useState<GridSortModel>([])
 
-    const { isSubmitting, setIsSubmitting, isLoading, withLoading } = useCrudOperationState()
-    const { target, setTarget, clearTarget } = useDialogTarget<EquipmentItem, "view" | "edit" | "delete">()
+    const { isSubmitting, setIsSubmitting, isDeleting, setIsDeleting, isLoading, withLoading } = useCrudOperationState()
+    const { target, setTarget, clearTarget } = useDialogTarget<EquipmentItem, "delete">();
     const { open, openDialog, closeDialog } = useOpenDialog({
         create: false,
         view: false,
@@ -102,34 +101,36 @@ const EquipmentManagement = () => {
         navigate(`/${PATHS.basicSettings}/${PATHS.equipmentManagement}/${row.id}`);
     };
 
+    const handleOpenDeleteDialog = (row: EquipmentItem) => {
+        setTarget("delete", row);
+        openDialog("delete");
+    };
+
+    const handleCloseDeleteDialog = () => {
+        if (isDeleting) return;
+        closeDialog("delete");
+        clearTarget("delete");
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!target.delete) return;
+
+        try {
+            setIsDeleting(true);
+            await equipmentService.delete(target.delete.id);
+            closeDialog("delete");
+            clearTarget("delete");
+            await getCategories();
+            await resetToFirstPageOrRefresh();
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
     // const handleCloseViewDialog = () => {
     //     closeDialog("view");
     //     clearTarget("view");
     // };
-
-    // const handleOpenEditDialog = (row: EquipmentItem) => {
-    //     setTarget("edit", row);
-    //     openDialog("edit");
-    // };
-
-    // const handleCloseEditDialog = () => {
-    //     if (isSubmitting) return;
-    //     closeDialog("edit");
-    //     clearTarget("edit");
-    // };
-
-    const handleSubmitEdit = async (payload: EquipmentEditPayload) => {
-        if (!target.edit) return;
-
-        try {
-            setIsSubmitting(true);
-            await equipmentService.update(target.edit.id, payload);
-            // handleCloseEditDialog();
-            await getData();
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
 
     const getData = async (
         keyword = normalizedSearchValue,
@@ -261,15 +262,9 @@ const EquipmentManagement = () => {
                     sortModel={sortModel}
                     onSortModelChange={handleSortModelChange}
                     onView={handleOpenViewDetails}
-                // onEdit={handleOpenEditDialog}
+                    onDelete={handleOpenDeleteDialog}
                 />
             </Box>
-
-            {/* <EquipmentViewDialog
-                dialogOpen={Boolean(open.view)}
-                onClose={handleCloseViewDialog}
-                equipment={target.view}
-            />
 
             <EquipmentAddDialog
                 dialogOpen={Boolean(open.create)}
@@ -278,13 +273,15 @@ const EquipmentManagement = () => {
                 submitting={isSubmitting}
             />
 
-            <EquipmentEditDialog
-                dialogOpen={Boolean(open.edit)}
-                onClose={handleCloseEditDialog}
-                equipment={target.edit}
-                onSubmit={handleSubmitEdit}
-                submitting={isSubmitting}
-            /> */}
+            <DeleteConfirmDialog
+                open={Boolean(open.delete)}
+                title="確認刪除"
+                description="這個操作無法復原，確定要刪除這個設備嗎？"
+                itemName={target.delete?.name}
+                isDeleting={isDeleting}
+                onCancel={handleCloseDeleteDialog}
+                onConfirm={handleConfirmDelete}
+            />
         </SectionLayout>
     );
 }

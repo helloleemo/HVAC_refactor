@@ -6,20 +6,24 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
-    MenuItem,
     Skeleton,
     TextField,
+    Typography,
+    styled,
 } from "@mui/material";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { equipmentService } from "@/api/services/equipmentService";
-import type { EquipmentDetail, EquipmentItem } from "@/api/types/equipment";
-import { ConfigStatusNum, statusLabelMap, type StatusTypes, type TranslationResponse } from "@/api/types/shared";
+import type { EquipmentDetail } from "@/api/types/equipment";
+import { ConfigStatusNum, type StatusTypes, type TranslationResponse } from "@/api/types/shared";
 import TitleText from "@/components/TitleText";
 import TranslationsEditor from "@/components/TranslationsEditor";
+import { compressImageFileToWebpBase64 } from "@/helpers/imageUpload";
 
 type EquipmentEditPayload = {
     equipmentCode: string;
     translations: TranslationResponse[];
     status: StatusTypes;
+    imageBase64: string;
 };
 
 type EquipmentEditDialogProps = {
@@ -33,14 +37,30 @@ type EquipmentEditDialogProps = {
 type EquipmentFormState = {
     equipmentCode: string;
     status: StatusTypes;
+    imageBase64: string;
+    imagePreviewUrl: string;
     translations: TranslationResponse[];
 };
+
+const VisuallyHiddenInput = styled("input")({
+    clip: "rect(0 0 0 0)",
+    clipPath: "inset(50%)",
+    height: 1,
+    overflow: "hidden",
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    whiteSpace: "nowrap",
+    width: 1,
+});
 
 const EMPTY_ID = "00000000-0000-0000-0000-000000000000";
 
 const createEmptyForm = (): EquipmentFormState => ({
     equipmentCode: "",
     status: ConfigStatusNum.ENABLED,
+    imageBase64: "",
+    imagePreviewUrl: "",
     translations: [
         {
             id: EMPTY_ID,
@@ -75,6 +95,7 @@ const EquipmentEditDialog = ({
 }: EquipmentEditDialogProps) => {
     const [form, setForm] = useState<EquipmentFormState>(createEmptyForm());
     const [isFetchingDetail, setIsFetchingDetail] = useState(false);
+    const [uploadError, setUploadError] = useState("");
 
     useEffect(() => {
         if (!dialogOpen || !equipment?.id) return;
@@ -90,6 +111,8 @@ const EquipmentEditDialog = ({
                 setForm({
                     equipmentCode: detail.equipmentCode ?? "",
                     status: detail.status,
+                    imageBase64: "",
+                    imagePreviewUrl: detail.imageUri ?? "",
                     translations: toTranslations(detail),
                 });
             } finally {
@@ -121,6 +144,8 @@ const EquipmentEditDialog = ({
             ...prev,
             equipmentCode: equipment.equipmentCode ?? "",
             status: equipment.status,
+            imageBase64: "",
+            imagePreviewUrl: equipment.imageUri ?? "",
         }));
     }, [dialogOpen, equipment]);
 
@@ -136,6 +161,23 @@ const EquipmentEditDialog = ({
     const handleClose = () => {
         if (submitting) return;
         onClose();
+        setUploadError("");
+    };
+
+    const handleImageUpload = async (file: File | null) => {
+        if (!file) return;
+
+        try {
+            const imageBase64 = await compressImageFileToWebpBase64(file);
+            setForm((prev) => ({
+                ...prev,
+                imageBase64,
+                imagePreviewUrl: imageBase64,
+            }));
+            setUploadError("");
+        } catch (error) {
+            setUploadError(error instanceof Error ? error.message : "圖片上傳失敗，請稍後再試");
+        }
     };
 
     const handleSubmit = async () => {
@@ -144,6 +186,7 @@ const EquipmentEditDialog = ({
         await onSubmit({
             equipmentCode: form.equipmentCode.trim(),
             status: form.status,
+            imageBase64: form.imageBase64,
             translations: form.translations
                 .map((item) => ({
                     ...item,
@@ -185,6 +228,46 @@ const EquipmentEditDialog = ({
                         onChange={(event) => handleChange("equipmentCode", event.target.value)}
                         slotProps={{ htmlInput: { maxLength: 10 } }}
                     />
+
+                    <Button
+                        component="label"
+                        variant="outlined"
+                        startIcon={<CloudUploadIcon />}
+                        disabled={submitting || isFetchingDetail}
+                    >
+                        上傳圖片
+                        <VisuallyHiddenInput
+                            type="file"
+                            accept="image/png,image/jpeg,image/jpg,image/webp"
+                            onChange={(event) => {
+                                const file = event.target.files?.[0] ?? null;
+                                void handleImageUpload(file);
+                                event.target.value = "";
+                            }}
+                        />
+                    </Button>
+                    <Typography variant="body2" color="text.secondary">
+                        支援上傳 JPG、JPEG、PNG、WEBP，檔案大小上限 10MB。
+                    </Typography>
+                    {uploadError && (
+                        <Typography variant="body2" color="error">
+                            {uploadError}
+                        </Typography>
+                    )}
+                    {form.imagePreviewUrl && (
+                        <Box
+                            component="img"
+                            src={form.imagePreviewUrl}
+                            alt="設備圖片縮圖"
+                            sx={{
+                                width: 120,
+                                height: 120,
+                                objectFit: "cover",
+                                borderRadius: 1,
+                                border: (theme) => `1px solid ${theme.palette.divider}`,
+                            }}
+                        />
+                    )}
 
                     {/* <TextField
                         fullWidth

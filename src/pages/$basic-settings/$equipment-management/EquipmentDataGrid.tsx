@@ -1,13 +1,12 @@
 import { DataGrid, type GridColDef, type GridSortModel } from "@mui/x-data-grid";
-import createDataGridActionsColumn from "@/helpers/createDataGridActionsColumn";
 import { statusLabelMap } from "@/api/types/shared";
 import type { EquipmentItem } from "@/api/types/equipment";
 import formatDateTime from "@/helpers/formatDateTime";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
-import N30x30OptionsEdit from "@/components/icons/generated/N30x30OptionsEdit";
 import N30x30ArrowRight from "@/components/icons/generated/N30x30ArrowRight";
-
+import N30x30OptionsDelete from "@/components/icons/generated/N30x30OptionsDelete";
+import N30x30OptionsEyesopen from "@/components/icons/generated/N30x30OptionsEyesopen";
 type EquipmentDataGridProps = {
     rows?: EquipmentItem[];
     loading?: boolean;
@@ -17,7 +16,7 @@ type EquipmentDataGridProps = {
     sortModel: GridSortModel;
     onSortModelChange: (model: GridSortModel) => void;
     onView?: (row: EquipmentItem) => void;
-    onEdit?: (row: EquipmentItem) => void;
+    onDelete?: (row: EquipmentItem) => void;
 };
 
 const EquipmentDataGrid = ({
@@ -29,7 +28,7 @@ const EquipmentDataGrid = ({
     sortModel,
     onSortModelChange,
     onView,
-    onEdit,
+    onDelete,
 }: EquipmentDataGridProps) => {
     const pageSizeOptions = [10, 20, 50];
 
@@ -37,12 +36,9 @@ const EquipmentDataGrid = ({
         onView?.(row);
     };
 
-    // const handleEditClick = (_row: EquipmentItem) => {
-    //     onEdit?.(_row);
-    // };
-
-    // const handleDeleteClick = (_row: EquipmentItem) => {
-    // };
+    const handleDeleteClick = (row: EquipmentItem) => {
+        onDelete?.(row);
+    };
 
     const columns: GridColDef<EquipmentItem>[] = [
         {
@@ -98,26 +94,30 @@ const EquipmentDataGrid = ({
         {
             field: "actions",
             headerName: "操作",
-            width: 120,
+            width: 144,
             sortable: false,
             filterable: false,
             renderCell: (params) => (
-                <IconButton
-                    onClick={() => { handleViewClick(params.row); }}
-                    size="small"
-                    sx={{ p: 0.5 }}
-                >
-                    <N30x30ArrowRight
-                        accentColor="primary.main"
-                    />
-                </IconButton>
+                <Box sx={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", gap: 0.5, width: "100%" }}>
+                    <IconButton
+                        onClick={() => { handleDeleteClick(params.row); }}
+                        size="small"
+                        sx={{ p: 0.5 }}
+                    >
+                        <N30x30OptionsDelete accentColor="error.main" />
+                    </IconButton>
+                    <IconButton
+                        onClick={() => { handleViewClick(params.row); }}
+                        size="small"
+                        sx={{ p: 0.5 }}
+                    >
+                      <N30x30OptionsEyesopen accentColor="text.primary" />
+
+                    </IconButton>
+
+                </Box>
             ),
         }
-        // createDataGridActionsColumn<EquipmentItem>({
-        //     onView: handleViewClick,
-        //     onEdit: handleEditClick,
-        //     onDelete: handleDeleteClick,
-        // }),
     ];
 
     return (

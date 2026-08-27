@@ -8,13 +8,17 @@ import {
     DialogTitle,
     MenuItem,
     TextField,
+    Typography,
+    styled,
 } from "@mui/material";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { equipmentCategoryService } from "@/api/services/equipmentCategoryService";
 import type { EquipmentAddRequest } from "@/api/types/equipment";
 import type { EquipmentCategory } from "@/api/types/equipmentCategory";
 import { ConfigStatusNum, type TranslationResponse } from "@/api/types/shared";
 import TitleText from "@/components/TitleText";
 import TranslationsEditor from "@/components/TranslationsEditor";
+import { compressImageFileToWebpBase64 } from "@/helpers/imageUpload";
 
 type EquipmentAddDialogProps = {
     dialogOpen: boolean;
@@ -26,14 +30,28 @@ type EquipmentAddDialogProps = {
 type EquipmentAddFormState = {
     equipmentCategoryId: string;
     equipmentCode: string;
+    imageBase64: string;
     translations: TranslationResponse[];
 };
+
+const VisuallyHiddenInput = styled("input")({
+    clip: "rect(0 0 0 0)",
+    clipPath: "inset(50%)",
+    height: 1,
+    overflow: "hidden",
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    whiteSpace: "nowrap",
+    width: 1,
+});
 
 const EMPTY_ID = "00000000-0000-0000-0000-000000000000";
 
 const createEmptyForm = (): EquipmentAddFormState => ({
     equipmentCategoryId: "",
     equipmentCode: "",
+    imageBase64: "",
     translations: [
         {
             id: EMPTY_ID,
@@ -53,6 +71,7 @@ const EquipmentAddDialog = ({
     const [form, setForm] = useState<EquipmentAddFormState>(createEmptyForm());
     const [categories, setCategories] = useState<EquipmentCategory[]>([]);
     const [isCategoryLoading, setIsCategoryLoading] = useState(false);
+    const [uploadError, setUploadError] = useState("");
 
     useEffect(() => {
         if (!dialogOpen) {
@@ -98,6 +117,19 @@ const EquipmentAddDialog = ({
         if (submitting) return;
         onClose();
         setForm(createEmptyForm());
+        setUploadError("");
+    };
+
+    const handleImageUpload = async (file: File | null) => {
+        if (!file) return;
+
+        try {
+            const imageBase64 = await compressImageFileToWebpBase64(file);
+            handleChange("imageBase64", imageBase64);
+            setUploadError("");
+        } catch (error) {
+            setUploadError(error instanceof Error ? error.message : "圖片上傳失敗，請稍後再試");
+        }
     };
 
     const handleSubmit = async () => {
@@ -106,7 +138,7 @@ const EquipmentAddDialog = ({
         await onSubmit({
             equipmentCategoryId: form.equipmentCategoryId.trim(),
             equipmentCode: form.equipmentCode.trim(),
-            imageBase64: "",
+            imageBase64: form.imageBase64,
             status: ConfigStatusNum.ENABLED,
             translations: form.translations
                 .map((item) => ({
@@ -162,6 +194,45 @@ const EquipmentAddDialog = ({
                         onChange={(event) => handleChange("equipmentCode", event.target.value)}
                         slotProps={{ htmlInput: { maxLength: 10 } }}
                     />
+                    <Button
+                        component="label"
+                        variant="outlined"
+                        startIcon={<CloudUploadIcon />}
+                        disabled={submitting}
+                    >
+                        上傳圖片
+                        <VisuallyHiddenInput
+                            type="file"
+                            accept="image/png,image/jpeg,image/jpg,image/webp"
+                            onChange={(event) => {
+                                const file = event.target.files?.[0] ?? null;
+                                void handleImageUpload(file);
+                                event.target.value = "";
+                            }}
+                        />
+                    </Button>
+                    <Typography variant="body2" color="text.secondary">
+                        支援上傳 JPG、JPEG、PNG、WEBP，檔案大小上限 10MB。
+                    </Typography>
+                    {uploadError && (
+                        <Typography variant="body2" color="error">
+                            {uploadError}
+                        </Typography>
+                    )}
+                    {form.imageBase64 && (
+                        <Box
+                            component="img"
+                            src={form.imageBase64}
+                            alt="設備圖片縮圖"
+                            sx={{
+                                width: 120,
+                                height: 120,
+                                objectFit: "cover",
+                                borderRadius: 1,
+                                border: (theme) => `1px solid ${theme.palette.divider}`,
+                            }}
+                        />
+                    )}
                 </Box>
             </DialogContent>
             <DialogActions>

@@ -18,7 +18,7 @@ const OverviewPage = () => {
         alignItems: "center",
         mb: 1
       }}>
-        <TitleText title="Overview111" />
+        <TitleText title="Overview" />
 
 
       </Box>
