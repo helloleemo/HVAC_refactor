@@ -111,6 +111,14 @@ const DataTypeNum = {
 type DataTypeTypes = typeof DataTypeNum[keyof typeof DataTypeNum];
 
 
+// 1:必要變數(input),2:可選變數(input),10:輸出變數(output)
+const ParamTypeNum = {
+    REQUIRED: 1,
+    OPTIONAL: 2,
+    OUTPUT: 10,
+};
+type ParamTypeTypes = typeof ParamTypeNum[keyof typeof ParamTypeNum];
+
 export {
     ConfigStatusNum,
     ProtocolTypeNum,
@@ -122,6 +130,9 @@ export {
     sourceTypeLabelMap,
     statusLabelMap,
     tagTypeLabelMap,
+    ParamTypeNum
 };
 
-export type { SourceTypeTypes, ProtocolTypeTypes, StatusTypes, TagTypeTypes, AiTrainingFlagTypes, DataTypeTypes };
+
+
+export type { SourceTypeTypes, ProtocolTypeTypes, StatusTypes, TagTypeTypes, AiTrainingFlagTypes, DataTypeTypes, ParamTypeTypes };

@@ -41,7 +41,7 @@ export const equipmentCategoryService = {
         })
     },
     addParameters: async (data: EquipmentCategoryAddParameters) => {
-        return POST<void>({
+        return POST<string>({
             endpoint: `${API_ENDPOINTS.EQUIPMENT_CATEGORY_PARAMS}`,
             body: data,
         })

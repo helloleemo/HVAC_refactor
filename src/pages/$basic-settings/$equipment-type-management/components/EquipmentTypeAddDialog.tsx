@@ -11,10 +11,13 @@ import {
 import type { TranslationResponse } from "@/api/types/shared";
 import TitleText from "@/components/TitleText";
 import TranslationsEditor from "@/components/TranslationsEditor";
+import useOpenDialog from "@/hooks/useOpenDialog";
+import EquipmentTypeParameterAddDialog, { type EquipmentTypeParameterDraft } from "./EquipmentTypeParameterAddDialog";
 
 type EquipmentTypeAddPayload = {
     categoryCode: string;
     translations: TranslationResponse[];
+    parameters: EquipmentTypeParameterDraft[];
 };
 
 type EquipmentTypeAddDialogProps = {
@@ -48,6 +51,10 @@ const EquipmentTypeAddDialog = ({
     submitting = false,
 }: EquipmentTypeAddDialogProps) => {
     const [form, setForm] = useState<EquipmentTypeFormState>(createEmptyForm());
+    const [parameters, setParameters] = useState<EquipmentTypeParameterDraft[]>([]);
+    const { open, openDialog, closeDialog } = useOpenDialog({
+        addParams: false,
+    });
 
     const canSubmit = useMemo(() => {
         const en = form.translations.find((item) => item.locale === "en-US");
@@ -61,7 +68,25 @@ const EquipmentTypeAddDialog = ({
     const handleClose = () => {
         if (submitting) return;
         setForm(createEmptyForm());
+        setParameters([]);
         onClose();
+    };
+
+    const handleAddParameter = () => {
+        openDialog("addParams");
+    };
+
+    const handleCloseAddParameter = () => {
+        closeDialog("addParams");
+    };
+
+    const handleSubmitAddParameter = (payload: EquipmentTypeParameterDraft) => {
+        setParameters((prev) => [...prev, payload]);
+        closeDialog("addParams");
+    };
+
+    const handleRemoveParameter = (index: number) => {
+        setParameters((prev) => prev.filter((_, parameterIndex) => parameterIndex !== index));
     };
 
     const handleSubmit = async () => {
@@ -77,9 +102,11 @@ const EquipmentTypeAddDialog = ({
                     description: (item.description ?? "").trim(),
                 }))
                 .filter((item) => item.locale === "en-US" || item.displayName !== "" || item.description !== ""),
+            parameters,
         });
 
         setForm(createEmptyForm());
+        setParameters([]);
     };
 
     return (
@@ -103,12 +130,57 @@ const EquipmentTypeAddDialog = ({
                         value={form.categoryCode}
                         onChange={(event) => handleChange("categoryCode", event.target.value)}
                     />
+                    <Button variant="outlined" onClick={handleAddParameter} disabled={submitting}>
+                        新增設備類型參數
+                    </Button>
+
+                    {parameters.length > 0 && (
+                        <Box sx={{ display: "grid", gap: 1 }}>
+                            {parameters.map((parameter, index) => {
+                                const en = parameter.translations.find((item) => item.locale === "en-US");
+                                return (
+                                    <Box
+                                        key={`${en?.displayName || "parameter"}-${index}`}
+                                        sx={{
+                                            display: "flex",
+                                            justifyContent: "space-between",
+                                            alignItems: "center",
+                                            border: "1px solid",
+                                            borderColor: "divider",
+                                            borderRadius: 1,
+                                            px: 1.5,
+                                            py: 1,
+                                        }}
+                                    >
+                                        <Box>
+                                            {en?.displayName || "(未命名參數)"}
+                                        </Box>
+                                        <Button
+                                            size="small"
+                                            color="error"
+                                            onClick={() => handleRemoveParameter(index)}
+                                            disabled={submitting}
+                                        >
+                                            移除
+                                        </Button>
+                                    </Box>
+                                );
+                            })}
+                        </Box>
+                    )}
                 </Box>
             </DialogContent>
             <DialogActions>
                 <Button onClick={handleClose} disabled={submitting}>取消</Button>
                 <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting}>新增</Button>
             </DialogActions>
+
+            <EquipmentTypeParameterAddDialog
+                dialogOpen={Boolean(open.addParams)}
+                onClose={handleCloseAddParameter}
+                onSubmit={handleSubmitAddParameter}
+                submitting={submitting}
+            />
         </Dialog>
     );
 };

@@ -1,4 +1,4 @@
-import type { StatusTypes, TranslationResponse } from "./shared";
+import type { ParamTypeTypes, StatusTypes, TranslationResponse } from "./shared";
 
 export interface EquipmentCategory {
     id: string;
@@ -12,8 +12,19 @@ export interface EquipmentCategoryDetail extends EquipmentCategory {
     status: StatusTypes;
     createdAt: string;
     updatedAt: string;
-    parameters: string;
+    parameters: EquipmentCategoryParameter[];
     translations: TranslationResponse[];
+}
+
+export interface EquipmentCategoryParameter {
+    id: string;
+    displayName: string;
+    description: string;
+    translations: TranslationResponse[];
+    equipmentCategoryId: string;
+    paramType: ParamTypeTypes;
+    units: string[];
+    status: StatusTypes;
 }
 
 export interface EquipmentCategoryUpdateRequest {
@@ -27,7 +38,7 @@ export interface EquipmentCategoryAddRequest extends EquipmentCategoryUpdateRequ
 
 export interface EquipmentCategoryAddParameters {
     equipmentCategoryId: string;
-    paramType: number;
+    paramType: ParamTypeTypes;
     units: string[];
     status: StatusTypes;
     translations: TranslationResponse[];

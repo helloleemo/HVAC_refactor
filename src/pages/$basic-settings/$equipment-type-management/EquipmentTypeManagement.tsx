@@ -7,7 +7,12 @@ import useDialogTarget from "@/hooks/useDialogTarget";
 import useOpenDialog from "@/hooks/useOpenDialog";
 import { Box, Button } from "@mui/material";
 import { equipmentCategoryService } from "@/api/services/equipmentCategoryService";
-import type { EquipmentCategory, EquipmentCategoryAddRequest, EquipmentCategoryUpdateRequest } from "@/api/types/equipmentCategory";
+import type {
+    EquipmentCategory,
+    EquipmentCategoryAddParameters,
+    EquipmentCategoryAddRequest,
+    EquipmentCategoryUpdateRequest,
+} from "@/api/types/equipmentCategory";
 import type { TranslationResponse } from "@/api/types/shared";
 import { DeleteConfirmDialog } from "@/components";
 import EquipmentTypeDataGrid from "./EquipmentTypeDataGrid";
@@ -89,7 +94,22 @@ const EquipmentTypeManagement = () => {
                 translations: payload.translations,
             };
 
-            await equipmentCategoryService.add(addPayload)
+            const equipmentCategoryId = await equipmentCategoryService.add(addPayload)
+
+            if (payload.parameters.length > 0) {
+                for (const parameter of payload.parameters) {
+                    const addParameterPayload: EquipmentCategoryAddParameters = {
+                        equipmentCategoryId,
+                        paramType: parameter.paramType,
+                        units: parameter.units,
+                        status: 1,
+                        translations: parameter.translations,
+                    };
+
+                    await equipmentCategoryService.addParameters(addParameterPayload)
+                }
+            }
+
             handleCloseCreateDialog()
             await resetToFirstPageOrRefresh()
         } finally {
@@ -140,6 +160,38 @@ const EquipmentTypeManagement = () => {
             const updatePayload = buildUpdatePayload(payload, detail)
 
             await equipmentCategoryService.update(target.edit.id, updatePayload)
+
+            if (payload.deletedParameterIds.length > 0) {
+                for (const deletedParameterId of payload.deletedParameterIds) {
+                    await equipmentCategoryService.deleteParameters(deletedParameterId)
+                }
+            }
+
+            if (payload.parameters.length > 0) {
+                for (const parameter of payload.parameters) {
+                    if (parameter.id) {
+                        await equipmentCategoryService.updateParameters(parameter.id, {
+                            equipmentCategoryId: target.edit.id,
+                            paramType: parameter.paramType,
+                            units: parameter.units,
+                            status: parameter.status,
+                            translations: parameter.translations,
+                        })
+                        continue
+                    }
+
+                    const addParameterPayload: EquipmentCategoryAddParameters = {
+                        equipmentCategoryId: target.edit.id,
+                        paramType: parameter.paramType,
+                        units: parameter.units,
+                        status: parameter.status,
+                        translations: parameter.translations,
+                    };
+
+                    await equipmentCategoryService.addParameters(addParameterPayload)
+                }
+            }
+
             handleCloseEditDialog()
             await getData()
         } finally {

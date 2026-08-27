@@ -12,7 +12,7 @@ import {
 import { useEffect, useState } from "react";
 import { equipmentCategoryService } from "@/api/services/equipmentCategoryService";
 import type { EquipmentCategory, EquipmentCategoryDetail } from "@/api/types/equipmentCategory";
-import { statusLabelMap } from "@/api/types/shared";
+import { ParamTypeNum, statusLabelMap } from "@/api/types/shared";
 import formatDateTime from "@/helpers/formatDateTime";
 import TitleText from "@/components/TitleText";
 
@@ -72,6 +72,13 @@ const EquipmentTypeViewDialog = ({
         </Box>
     );
 
+    const getParamTypeLabel = (paramType: number) => {
+        if (paramType === ParamTypeNum.REQUIRED) return "必要參數";
+        if (paramType === ParamTypeNum.OPTIONAL) return "非必要參數";
+        if (paramType === ParamTypeNum.OUTPUT) return "輸出參數";
+        return String(paramType);
+    };
+
     return (
         <Dialog open={dialogOpen} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle>
@@ -104,6 +111,47 @@ const EquipmentTypeViewDialog = ({
                         <Row label="建立時間" value={formatDateTime(detail.createdAt)} />
                         <Divider />
                         <Row label="更新時間" value={formatDateTime(detail.updatedAt)} />
+                        <Divider />
+                        <Box sx={{ py: 1 }}>
+                            <Typography variant="body2" color="text.primary" sx={{ mb: 1 }}>
+                                設備類型參數
+                            </Typography>
+                            {detail.parameters.length > 0 ? (
+                                <Box sx={{ display: "grid", gap: 1 }}>
+                                    {detail.parameters.map((parameter) => (
+                                        <Box
+                                            key={parameter.id}
+                                            sx={{
+                                                border: "1px solid",
+                                                borderColor: "divider",
+                                                borderRadius: 1,
+                                                px: 1.5,
+                                                py: 1,
+                                                display: "grid",
+                                                gap: 0.5,
+                                            }}
+                                        >
+                                            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                                                {parameter.displayName || "(未命名參數)"}
+                                            </Typography>
+                                            <Typography variant="caption" color="text.secondary">
+                                                類型：{getParamTypeLabel(parameter.paramType)}
+                                            </Typography>
+                                            <Typography variant="caption" color="text.secondary">
+                                                單位：{parameter.units.length > 0 ? parameter.units.join(", ") : "-"}
+                                            </Typography>
+                                            <Typography variant="caption" color="text.secondary">
+                                                描述：{parameter.description || "-"}
+                                            </Typography>
+                                        </Box>
+                                    ))}
+                                </Box>
+                            ) : (
+                                <Typography variant="body2" color="text.secondary">
+                                    目前沒有設備類型參數
+                                </Typography>
+                            )}
+                        </Box>
                     </>
                 ) : (
                     <Typography variant="body2" color="text.secondary">
