@@ -13,16 +13,16 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { equipmentService } from "@/api/services/equipmentService";
 import type { EquipmentDetail } from "@/api/types/equipment";
-import { statusLabelMap } from "@/api/types/shared";
 import formatDateTime from "@/helpers/formatDateTime";
 import TitleText from "@/components/TitleText";
 import useCrudOperationState from "@/hooks/useCrudOperationState";
 import EquipmentTagDatagrid from "./EquipmentTagDatagrid";
-import AddEquipmentTagDialog from "./components/AddEquipmentTagDialog";
+import AddEquipmentTagDialog from "./components/TagAddDialog/AddEquipmentTagDialog";
 import EquipmentEditDialog, { type EquipmentEditPayload } from "../components/EquipmentEditDialog";
 import TrendChart from "./TrendChart";
 import { N30x30ArrowUpArrow } from "@/components/icons/generated";
-import IconButton from "@mui/material/IconButton";
+import { useTranslation } from "react-i18next";
+import { getStatusText } from "@/helpers/getStatusText";
 
 const FieldRow = ({ label, value }: { label: string; value?: ReactNode }) => (
     <Box
@@ -59,6 +59,7 @@ const FieldRow = ({ label, value }: { label: string; value?: ReactNode }) => (
 );
 
 const EquipmentDetails = () => {
+    const { t, i18n } = useTranslation("basicSettings");
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const theme = useTheme();
@@ -94,11 +95,11 @@ const EquipmentDetails = () => {
         return () => {
             isActive = false;
         };
-    }, [id]);
+    }, [id, i18n.language]);
 
     const refreshDetail = async () => {
         if (!id) return;
-        const details = await equipmentService.getById(id, { i18n: false });
+        const details = await equipmentService.getById(id, { i18n: true });
         setDetail(details as EquipmentDetail);
     };
 
@@ -168,7 +169,7 @@ const EquipmentDetails = () => {
                 ><TitleText title={title} size="small" /></Box>
             </Box>
 
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2, pr:2 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 2, pr: 2 }}>
                 {action && (
                     <Box
                         onClick={(event) => {
@@ -201,11 +202,11 @@ const EquipmentDetails = () => {
                             fontSize: 18,
                             lineHeight: 0,
                             display: "block",
-                            
+
                         }}
                     >
                         {/* <IconButton> */}
-                            <N30x30ArrowUpArrow accentColor={"text.secondary"} />
+                        <N30x30ArrowUpArrow accentColor={"text.secondary"} />
                         {/* </IconButton> */}
                     </Typography>
                 </Box>
@@ -236,7 +237,7 @@ const EquipmentDetails = () => {
                                 ml: 1,
                                 color: "primary.main"
                             }}>
-                                返回列表
+                                {t("equipmentManagement.details.backToList")}
                             </Typography>
                         </Button>
                     </Box>
@@ -260,7 +261,7 @@ const EquipmentDetails = () => {
                         >
                             {/* 設備資訊 */}
                             {renderSectionHeader(
-                                "設備資訊",
+                                t("equipmentManagement.details.sections.info"),
                                 "info",
                                 <Button
                                     // variant="outlined"
@@ -312,7 +313,7 @@ const EquipmentDetails = () => {
                                                     <Box
                                                         component="img"
                                                         src={detail.imageUri}
-                                                        alt={detail.displayName || "Equipment Image"}
+                                                        alt={detail.displayName || t("equipmentManagement.details.imageAlt")}
                                                         sx={{
                                                             width: "100%",
                                                             height: 220,
@@ -332,17 +333,17 @@ const EquipmentDetails = () => {
                                                             color: "text.secondary",
                                                         }}
                                                     >
-                                                        無圖片
+                                                        {t("equipmentManagement.details.noImage")}
                                                     </Box>
                                                 )}
 
                                                 <Box sx={{ display: "grid", gap: 1.2 }}>
                                                     <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-                                                        <Typography sx={{ color: "text.secondary" }}>設備名稱</Typography>
+                                                        <Typography sx={{ color: "text.secondary" }}>{t("equipmentManagement.details.fields.name")}</Typography>
                                                         <Typography sx={{ color: "text.primary", fontWeight: 600 }}>{detail.displayName}</Typography>
                                                     </Box>
                                                     <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-                                                        <Typography sx={{ color: "text.secondary" }}>設備代碼</Typography>
+                                                        <Typography sx={{ color: "text.secondary" }}>{t("equipmentManagement.details.fields.equipmentCode")}</Typography>
                                                         <Typography sx={{ color: "text.primary", fontWeight: 600 }}>{detail.equipmentCode || "-"}</Typography>
                                                     </Box>
                                                 </Box>
@@ -351,21 +352,21 @@ const EquipmentDetails = () => {
                                             <Box
                                                 sx={{ pr: 0.5 }}
                                             >
-                                                <FieldRow label="ID" value={detail.id} />
+                                                <FieldRow label={t("equipmentManagement.details.fields.id")} value={detail.id} />
                                                 <Divider />
-                                                <FieldRow label="設備代碼" value={detail.equipmentCode} />
+                                                <FieldRow label={t("equipmentManagement.details.fields.equipmentCode")} value={detail.equipmentCode} />
                                                 <Divider />
-                                                <FieldRow label="設備名稱" value={detail.displayName} />
+                                                <FieldRow label={t("equipmentManagement.details.fields.name")} value={detail.displayName} />
                                                 <Divider />
-                                                <FieldRow label="設備類型" value={detail.categoryName} />
+                                                <FieldRow label={t("equipmentManagement.details.fields.categoryName")} value={detail.categoryName} />
                                                 <Divider />
-                                                <FieldRow label="描述" value={detail.description || "-"} />
+                                                <FieldRow label={t("equipmentManagement.details.fields.description")} value={detail.description || "-"} />
                                                 <Divider />
-                                                <FieldRow label="狀態" value={statusLabelMap[detail.status] ?? String(detail.status)} />
+                                                <FieldRow label={t("equipmentManagement.details.fields.status")} value={t(getStatusText(detail.status, t))} />
                                                 <Divider />
-                                                <FieldRow label="建立時間" value={formatDateTime(detail.createdAt)} />
+                                                <FieldRow label={t("equipmentManagement.details.fields.createdAt")} value={formatDateTime(detail.createdAt)} />
                                                 <Divider />
-                                                <FieldRow label="更新時間" value={formatDateTime(detail.updatedAt)} />
+                                                <FieldRow label={t("equipmentManagement.details.fields.updatedAt")} value={formatDateTime(detail.updatedAt)} />
                                             </Box>
                                         </Box>
                                     ) : (
@@ -380,7 +381,7 @@ const EquipmentDetails = () => {
                                             }}
                                         >
                                             <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                                                無法取得設備詳細資料
+                                                {t("equipmentManagement.details.loadFailed")}
                                             </Typography>
                                         </Box>
                                     )}
@@ -399,7 +400,7 @@ const EquipmentDetails = () => {
                             {/* 建模點位列表 */}
                             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
                                 <Box sx={{ flex: 1 }}>
-                                    {renderSectionHeader("建模點位列表", "modeling")}
+                                    {renderSectionHeader(t("equipmentManagement.details.sections.modeling"), "modeling")}
                                 </Box>
                             </Box>
                             <Collapse in={expandedSection === "modeling"} timeout={300} unmountOnExit>
@@ -413,7 +414,7 @@ const EquipmentDetails = () => {
                                             variant="outlined"
                                             disabled={!detail}
                                         >
-                                            新增設備點位
+                                            {t("equipmentManagement.details.addTag")}
                                         </Button>
                                     </Box>
                                     <Box
@@ -443,7 +444,7 @@ const EquipmentDetails = () => {
                                                         }}
                                                     >
                                                         <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                                                            尚未有建模點位資料
+                                                            {t("equipmentManagement.details.noModelingData")}
                                                         </Typography>
                                                     </Box>
                                                 )
@@ -481,7 +482,7 @@ const EquipmentDetails = () => {
                             }}
                         >
                             {/* 趨勢圖 */}
-                            {renderSectionHeader("趨勢圖", "trend")}
+                            {renderSectionHeader(t("equipmentManagement.details.sections.trend"), "trend")}
                             <Collapse in={expandedSection === "trend"} timeout={300} unmountOnExit>
                                 <Box sx={{ px: 2, pb: 2 }}>
                                     <TrendChart tags={detail?.tags ?? []} />

@@ -7,8 +7,9 @@ import type { ConnectionConfigItem } from "@/api/types/connectionConfig";
 import type { ScheduledTaskItem } from "@/api/types/scheduleTask";
 import type { TagDetail, TagItem, TagUpdateRequest } from "@/api/types/tag";
 import type { AiTrainingFlagTypes, StatusTypes, TranslationResponse } from "@/api/types/shared";
-import type { ValueMode } from "../addEquipmentTagDialog.types";
-import { buildFormulaEntries, formatFormulaForDisplay, normalizeFormulaForApi } from "../addEquipmentTagDialog.utils";
+import type { ValueMode } from "../TagAddDialog/addEquipmentTagDialog.types";
+import { buildFormulaEntries, formatFormulaForDisplay, normalizeFormulaForApi } from "../TagAddDialog/addEquipmentTagDialog.utils";
+import { useTranslation } from "react-i18next";
 
 export type TagEditPayload = Partial<TagUpdateRequest>;
 
@@ -59,6 +60,7 @@ const toTranslations = (detail: TagDetail): TranslationResponse[] => {
 };
 
 export const useTagEditDialogState = ({ dialogOpen, tag, onClose, onSubmit, submitting = false }: TagEditDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const [form, setForm] = useState<TagFormState>(createEmptyForm());
     const [detail, setDetail] = useState<TagDetail | null>(null);
     const [isFetchingDetail, setIsFetchingDetail] = useState(false);
@@ -191,7 +193,7 @@ export const useTagEditDialogState = ({ dialogOpen, tag, onClose, onSubmit, subm
         }
 
         if (!settingSourceId) {
-            setSettingErrorText("目前沒有可用來源，請先建立來源設定。");
+            setSettingErrorText(t("equipmentManagement.tagDialog.sourceSetting.noSourceHelper"));
             setSettingTagOptions([]);
             setSettingTagPath("");
             setSettingTagValue("");
@@ -215,7 +217,7 @@ export const useTagEditDialogState = ({ dialogOpen, tag, onClose, onSubmit, subm
                 if (names.length === 0) {
                     setSettingTagPath("");
                     setSettingTagValue("");
-                    setSettingErrorText("目前來源沒有可用點位，請確認來源連線或點位名稱。");
+                    setSettingErrorText(t("equipmentManagement.tagDialog.sourceSetting.noTag"));
                     return;
                 }
 
@@ -227,7 +229,7 @@ export const useTagEditDialogState = ({ dialogOpen, tag, onClose, onSubmit, subm
                 setTagOptions([]);
                 setSettingTagOptions([]);
                 setSettingTagPath("");
-                setSettingErrorText("讀取來源點位失敗，請確認來源連線設定。");
+                setSettingErrorText(t("equipmentManagement.tagDialog.messages.fetchSourceTagsFailed"));
             } finally {
                 setIsLoadingSettingTags(false);
             }
@@ -387,15 +389,15 @@ export const useTagEditDialogState = ({ dialogOpen, tag, onClose, onSubmit, subm
 
     const handleValidateFormula = async () => {
         if (!settingScheduleTaskId) {
-            setSettingErrorText("請先選擇掃描頻率。");
-            setFormulaValidationText("請先選擇掃描頻率。");
+            setSettingErrorText(t("equipmentManagement.tagDialog.messages.needSchedule"));
+            setFormulaValidationText(t("equipmentManagement.tagDialog.messages.needSchedule"));
             setIsFormulaValidated(false);
             return;
         }
 
         if (!normalizedFormulaForApi.trim() || selectedFormulaTagIds.length === 0) {
-            setSettingErrorText("請先選擇至少一個點位並填寫公式。");
-            setFormulaValidationText("請先選擇至少一個點位並填寫公式。");
+            setSettingErrorText(t("equipmentManagement.tagDialog.messages.validateNeedScheduleAndTagAndFormula"));
+            setFormulaValidationText(t("equipmentManagement.tagDialog.messages.validateNeedScheduleAndTagAndFormula"));
             setIsFormulaValidated(false);
             return;
         }
@@ -406,8 +408,8 @@ export const useTagEditDialogState = ({ dialogOpen, tag, onClose, onSubmit, subm
             const resolvedValue = rawValue !== undefined && rawValue !== "" ? Number(rawValue) : formulaValuesByTagId[tagId];
 
             if (typeof resolvedValue !== "number" || Number.isNaN(resolvedValue)) {
-                setSettingErrorText("請先確認每個點位都有即時值或自行輸入數字後再驗證公式。");
-                setFormulaValidationText("請先確認每個點位都有即時值或自行輸入數字後再驗證公式。");
+                setSettingErrorText(t("equipmentManagement.tagDialog.messages.validateNeedNumericValues"));
+                setFormulaValidationText(t("equipmentManagement.tagDialog.messages.validateNeedNumericValues"));
                 setIsFormulaValidated(false);
                 return;
             }
@@ -422,11 +424,11 @@ export const useTagEditDialogState = ({ dialogOpen, tag, onClose, onSubmit, subm
                 formula: normalizedFormulaForApi,
                 formulaTags: selectedFormulaTagIds.map((tagId) => ({ tag: tagId, value: formulaValueMap[tagId] })),
             });
-            setFormulaValidationText("公式驗證成功。資料可正常計算。");
+            setFormulaValidationText(t("equipmentManagement.tagDialog.messages.validateSuccess"));
             setIsFormulaValidated(true);
         } catch (error) {
             console.error("Failed to validate formula", error);
-            setFormulaValidationText("公式驗證失敗，請確認公式與點位參數後再試。");
+            setFormulaValidationText(t("equipmentManagement.tagDialog.messages.validateFailed"));
             setIsFormulaValidated(false);
         } finally {
             setIsValidatingFormula(false);
@@ -445,17 +447,17 @@ export const useTagEditDialogState = ({ dialogOpen, tag, onClose, onSubmit, subm
         if (!detail) return;
 
         if (!settingScheduleTaskId) {
-            setSettingErrorText("請先選擇掃描頻率。");
+            setSettingErrorText(t("equipmentManagement.tagDialog.messages.needSchedule"));
             return;
         }
 
         if (settingMode === "source" && (!settingSourceId || !settingTagPath)) {
-            setSettingErrorText("請先選擇來源與點位。");
+            setSettingErrorText(t("equipmentManagement.tagDialog.messages.needSourceAndTag"));
             return;
         }
 
         if (settingMode === "custom" && (!normalizedFormulaForApi.trim() || selectedFormulaTagIds.length === 0 || !isFormulaValidated)) {
-            setSettingErrorText("請完成公式設定並驗證通過後再確認。");
+            setSettingErrorText(t("equipmentManagement.tagDialog.messages.needValidatedFormula"));
             return;
         }
 

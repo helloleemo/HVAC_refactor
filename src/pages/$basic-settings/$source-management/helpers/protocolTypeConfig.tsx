@@ -10,16 +10,16 @@ export type ProtocolFields = {
 export type optionType = { value: string | number; label: string }[]
 
 export const commonTypeConfig: ProtocolFields[] = [
-    { key: "id", label: "ID", placeholder: "" },
-    { key: "refId", label: "Ref ID", placeholder: "" },
-    { key: "configName", label: "配置名稱", placeholder: "例如：HVAC 配置" },
-    { key: "sourceType", label: "來源類型", placeholder: "例如：API" },
-    { key: "protocolType", label: "協定類型", placeholder: "例如：OPC UA" },
-    { key: "configParams", label: "配置參數", placeholder: "JSON 格式" },
-    { key: "status", label: "狀態", placeholder: "例如：啟用" },
-    { key: "createdAt", label: "創建時間", placeholder: "" },
-    { key: "updatedAt", label: "更新時間", placeholder: "" },
-    { key: "scheduledTask", label: "排程任務", placeholder: "例如：每日同步" },
+    { key: "id", label: "id", placeholder: "" },
+    { key: "refId", label: "refId", placeholder: "" },
+    { key: "configName", label: "configName", placeholder: "configName_placeholder" },
+    { key: "sourceType", label: "sourceType", placeholder: "sourceType_placeholder" },
+    { key: "protocolType", label: "protocolType", placeholder: "protocolType_placeholder" },
+    { key: "configParams", label: "configParameters", placeholder: "configParams_placeholder" },
+    { key: "status", label: "status", placeholder: "" },
+    { key: "createdAt", label: "createdAt", placeholder: "" },
+    { key: "updatedAt", label: "updatedAt", placeholder: "" },
+    { key: "scheduledTask", label: "scheduleTask", placeholder: "" },
 ];
 // 0:None, 1:VTScada
 export const sourceTypeOption: optionType = [
@@ -48,10 +48,10 @@ export const booleanOption: optionType = [
 ];
 
 export const editTypeConfig: ProtocolFields[] = [
-    { key: "configName", label: "來源名稱", placeholder: "例如：HVAC 配置", required: true, type: "text" },
-    { key: "sourceType", label: "來源類型", placeholder: "例如：API", required: true, type: "select", selectOptions: sourceTypeOption },
-    { key: "protocolType", label: "協定類型", placeholder: "例如：OPC UA", required: true, type: "select", selectOptions: protocolTypeOption },
-    { key: "configParams", label: "配置參數", placeholder: "JSON 格式", required: false, type: "text" },
+    { key: "configName", label: "sourceName", placeholder: "sourceName_placeholder", required: true, type: "text" },
+    { key: "sourceType", label: "sourceType", placeholder: "sourceType_placeholder", required: true, type: "select", selectOptions: sourceTypeOption },
+    { key: "protocolType", label: "protocolType", placeholder: "protocolType_placeholder", required: true, type: "select", selectOptions: protocolTypeOption },
+    { key: "configParams", label: "configParameters", placeholder: "configParams_placeholder", required: false, type: "text" },
     // { key: "status", label: "狀態", placeholder: "例如：啟用", required: true, type: "select", selectOptions: statusOption },
 ];
 
@@ -62,31 +62,31 @@ const protocolTypeConfig = (protocolType: number): ProtocolFields[] => {
         case 1: // API
             return [
                 ...commonTypeConfig,
-                { key: "apiName", label: "API 名稱", placeholder: "例如：HVAC API" },
-                { key: "apiBaseUrl", label: "API Base URL", placeholder: "https://api.example.com" },
-                { key: "apiTimeoutSeconds", label: "連線超時（秒）", type: "number", placeholder: "30" },
-                { key: "apiUsername", label: "帳號", placeholder: "可選" },
-                { key: "apiPassword", label: "密碼", placeholder: "可選", type: "password" },
-                { key: "apiDescription", label: "描述", placeholder: "可選" },
+                { key: "apiName", label: "apiName", placeholder: "apiName_placeholder" },
+                { key: "apiBaseUrl", label: "apiBaseUrl", placeholder: "apiBaseUrl_placeholder" },
+                { key: "apiTimeoutSeconds", label: "apiTimeoutSeconds", placeholder: "apiTimeoutSeconds_placeholder", type: "number" },
+                { key: "apiUsername", label: "apiUsername", placeholder: "apiUsername_placeholder" },
+                { key: "apiPassword", label: "apiPassword", placeholder: "apiPassword_placeholder", type: "password" },
+                { key: "apiDescription", label: "apiDescription", placeholder: "apiDescription_placeholder" },
             ];
         case 5: // OPC_UA
             return [
                 ...commonTypeConfig,
-                { key: "opcUaEndpointUrl", label: "OPC UA Endpoint", placeholder: "opc.tcp://host:4840" },
-                { key: "opcUaUsername", label: "使用者名稱", placeholder: "可選" },
-                { key: "opcUaPassword", label: "密碼", placeholder: "可選", type: "password" },
-                { key: "opcUaSecurityPolicy", label: "安全策略", type: "number", placeholder: "例如：0" },
-                { key: "opcUaApplicationName", label: "應用程式名稱", placeholder: "例如：EnergyAI OPC UA Client" },
-                { key: "opcUaSessionTimeoutMs", label: "Session Timeout (ms)", type: "number", placeholder: "60000" },
-                { key: "opcUaOperationTimeoutMs", label: "Operation Timeout (ms)", type: "number", placeholder: "30000" },
+                { key: "opcUaEndpointUrl", label: "opcUaEndpointUrl", placeholder: "opcUaEndpointUrl_placeholder" },
+                { key: "opcUaUsername", label: "opcUaUsername", placeholder: "opcUaUsername_placeholder" },
+                { key: "opcUaPassword", label: "opcUaPassword", placeholder: "opcUaPassword_placeholder", type: "password" },
+                { key: "opcUaSecurityPolicy", label: "opcUaSecurityPolicy", placeholder: "opcUaSecurityPolicy_placeholder", type: "number" },
+                { key: "opcUaApplicationName", label: "opcUaApplicationName", placeholder: "opcUaApplicationName_placeholder" },
+                { key: "opcUaSessionTimeoutMs", label: "opcUaSessionTimeoutMs", placeholder: "opcUaSessionTimeoutMs_placeholder", type: "number" },
+                { key: "opcUaOperationTimeoutMs", label: "opcUaOperationTimeoutMs", placeholder: "opcUaOperationTimeoutMs_placeholder", type: "number" },
                 {
                     key: "opcUaAutoAcceptUntrusted",
-                    label: "自動接受不受信任憑證",
-                    placeholder: "是/否",
+                    label: "opcUaAutoAcceptUntrusted",
+                    placeholder: "opcUaAutoAcceptUntrusted_placeholder",
                     type: "select",
                     selectOptions: booleanOption,
                 },
-                { key: "opcUaDescription", label: "描述", placeholder: "可選" },
+                { key: "opcUaDescription", label: "opcUaDescription", placeholder: "opcUaDescription_placeholder" },
             ];
         default:
             return [

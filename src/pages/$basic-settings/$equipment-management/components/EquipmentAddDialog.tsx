@@ -19,6 +19,7 @@ import { ConfigStatusNum, type TranslationResponse } from "@/api/types/shared";
 import TitleText from "@/components/TitleText";
 import TranslationsEditor from "@/components/TranslationsEditor";
 import { compressImageFileToWebpBase64 } from "@/helpers/imageUpload";
+import { useTranslation } from "react-i18next";
 
 type EquipmentAddDialogProps = {
     dialogOpen: boolean;
@@ -68,6 +69,7 @@ const EquipmentAddDialog = ({
     onSubmit,
     submitting = false,
 }: EquipmentAddDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const [form, setForm] = useState<EquipmentAddFormState>(createEmptyForm());
     const [categories, setCategories] = useState<EquipmentCategory[]>([]);
     const [isCategoryLoading, setIsCategoryLoading] = useState(false);
@@ -128,7 +130,7 @@ const EquipmentAddDialog = ({
             handleChange("imageBase64", imageBase64);
             setUploadError("");
         } catch (error) {
-            setUploadError(error instanceof Error ? error.message : "圖片上傳失敗，請稍後再試");
+            setUploadError(error instanceof Error ? error.message : t("equipmentManagement.dialog.add.uploadFailed"));
         }
     };
 
@@ -156,28 +158,29 @@ const EquipmentAddDialog = ({
     return (
         <Dialog open={dialogOpen} onClose={handleClose} maxWidth="sm" fullWidth>
             <DialogTitle>
-                <TitleText title="新增設備" />
+                <TitleText title={t("equipmentManagement.dialog.add.title")} />
             </DialogTitle>
             <DialogContent sx={{ pt: 2 }}>
                 <Box sx={{ display: "grid", gap: 2, mt: 1 }}>
                     <TranslationsEditor
                         value={form.translations}
                         onChange={(translations) => handleChange("translations", translations)}
-                        displayNameLabel="設備名稱"
-                        descriptionLabel="描述"
+                        displayNameLabel={t("equipmentManagement.dialog.add.name")}
+                        descriptionLabel={t("equipmentManagement.dialog.add.description")}
+                        hintText={t("equipmentManagement.dialog.add.translationHint")}
                     />
 
                     <TextField
                         select
                         fullWidth
                         required
-                        label="設備類型"
+                        label={t("equipmentManagement.dialog.add.category")}
                         value={form.equipmentCategoryId}
                         onChange={(event) => handleChange("equipmentCategoryId", event.target.value)}
-                        helperText={isCategoryLoading ? "載入設備類型中..." : undefined}
+                        helperText={isCategoryLoading ? t("equipmentManagement.dialog.add.categoryLoading") : undefined}
                     >
                         <MenuItem value="" disabled>
-                            請選擇設備類型
+                            {t("equipmentManagement.dialog.add.categoryPlaceholder")}
                         </MenuItem>
                         {categories.map((item) => (
                             <MenuItem key={item.id} value={item.id}>
@@ -189,7 +192,7 @@ const EquipmentAddDialog = ({
                     <TextField
                         fullWidth
                         // required
-                        label="設備代碼"
+                        label={t("equipmentManagement.dialog.add.equipmentCode")}
                         value={form.equipmentCode}
                         onChange={(event) => handleChange("equipmentCode", event.target.value)}
                         slotProps={{ htmlInput: { maxLength: 10 } }}
@@ -200,7 +203,7 @@ const EquipmentAddDialog = ({
                         startIcon={<CloudUploadIcon />}
                         disabled={submitting}
                     >
-                        上傳圖片
+                        {t("equipmentManagement.dialog.add.uploadImage")}
                         <VisuallyHiddenInput
                             type="file"
                             accept="image/png,image/jpeg,image/jpg,image/webp"
@@ -212,7 +215,7 @@ const EquipmentAddDialog = ({
                         />
                     </Button>
                     <Typography variant="body2" color="text.secondary">
-                        支援上傳 JPG、JPEG、PNG、WEBP，檔案大小上限 10MB。
+                        {t("equipmentManagement.dialog.add.uploadHint")}
                     </Typography>
                     {uploadError && (
                         <Typography variant="body2" color="error">
@@ -223,7 +226,7 @@ const EquipmentAddDialog = ({
                         <Box
                             component="img"
                             src={form.imageBase64}
-                            alt="設備圖片縮圖"
+                            alt={t("equipmentManagement.dialog.add.imageAlt")}
                             sx={{
                                 width: 120,
                                 height: 120,
@@ -236,8 +239,8 @@ const EquipmentAddDialog = ({
                 </Box>
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleClose} disabled={submitting}>取消</Button>
-                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting}>新增</Button>
+                <Button onClick={handleClose} disabled={submitting}>{t("equipmentManagement.dialog.add.cancel")}</Button>
+                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting}>{t("equipmentManagement.dialog.add.submit")}</Button>
             </DialogActions>
         </Dialog>
     );

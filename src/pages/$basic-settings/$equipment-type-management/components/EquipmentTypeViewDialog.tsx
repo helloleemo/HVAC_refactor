@@ -10,11 +10,13 @@ import {
     Typography,
 } from "@mui/material";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { equipmentCategoryService } from "@/api/services/equipmentCategoryService";
 import type { EquipmentCategory, EquipmentCategoryDetail } from "@/api/types/equipmentCategory";
-import { ParamTypeNum, statusLabelMap } from "@/api/types/shared";
+import { ParamTypeNum } from "@/api/types/shared";
 import formatDateTime from "@/helpers/formatDateTime";
 import TitleText from "@/components/TitleText";
+import { getStatusText } from "@/helpers/getStatusText";
 
 type EquipmentTypeViewDialogProps = {
     dialogOpen: boolean;
@@ -27,6 +29,7 @@ const EquipmentTypeViewDialog = ({
     onClose,
     equipmentType,
 }: EquipmentTypeViewDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const [detail, setDetail] = useState<EquipmentCategoryDetail | null>(null);
     const [isFetching, setIsFetching] = useState(false);
 
@@ -73,16 +76,16 @@ const EquipmentTypeViewDialog = ({
     );
 
     const getParamTypeLabel = (paramType: number) => {
-        if (paramType === ParamTypeNum.REQUIRED) return "必要參數";
-        if (paramType === ParamTypeNum.OPTIONAL) return "非必要參數";
-        if (paramType === ParamTypeNum.OUTPUT) return "輸出參數";
+        if (paramType === ParamTypeNum.REQUIRED) return t("equipmentTypeManagement.parameterDialog.paramTypes.required");
+        if (paramType === ParamTypeNum.OPTIONAL) return t("equipmentTypeManagement.parameterDialog.paramTypes.optional");
+        if (paramType === ParamTypeNum.OUTPUT) return t("equipmentTypeManagement.parameterDialog.paramTypes.output");
         return String(paramType);
     };
 
     return (
         <Dialog open={dialogOpen} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle>
-                <TitleText title="設備類型詳情" />
+                <TitleText title={t("equipmentTypeManagement.viewDialog.title")} />
             </DialogTitle>
             <DialogContent sx={{ pt: 1 }}>
                 {isFetching ? (
@@ -96,25 +99,25 @@ const EquipmentTypeViewDialog = ({
                     </Box>
                 ) : detail ? (
                     <>
-                        <Row label="ID" value={detail.id} />
+                        <Row label={t("equipmentTypeManagement.viewDialog.fields.id")} value={detail.id} />
                         <Divider />
-                        <Row label="類型代碼" value={detail.categoryCode} />
+                        <Row label={t("equipmentTypeManagement.viewDialog.fields.categoryCode")} value={detail.categoryCode} />
                         <Divider />
-                        <Row label="設備類型名稱" value={detail.displayName} />
+                        <Row label={t("equipmentTypeManagement.viewDialog.fields.name")} value={detail.displayName} />
                         <Divider />
-                        <Row label="描述" value={detail.description} />
+                        <Row label={t("equipmentTypeManagement.viewDialog.fields.description")} value={detail.description} />
                         <Divider />
-                        <Row label="狀態" value={statusLabelMap[detail.status] ?? String(detail.status)} />
+                        <Row label={t("equipmentTypeManagement.viewDialog.fields.status")} value={t(getStatusText(detail.status, t))} />
                         <Divider />
-                        <Row label="Metadata" value={detail.metadata} />
+                        <Row label={t("equipmentTypeManagement.viewDialog.fields.metadata")} value={detail.metadata} />
                         <Divider />
-                        <Row label="建立時間" value={formatDateTime(detail.createdAt)} />
+                        <Row label={t("equipmentTypeManagement.viewDialog.fields.createdAt")} value={formatDateTime(detail.createdAt)} />
                         <Divider />
-                        <Row label="更新時間" value={formatDateTime(detail.updatedAt)} />
+                        <Row label={t("equipmentTypeManagement.viewDialog.fields.updatedAt")} value={formatDateTime(detail.updatedAt)} />
                         <Divider />
                         <Box sx={{ py: 1 }}>
                             <Typography variant="body2" color="text.primary" sx={{ mb: 1 }}>
-                                設備類型參數
+                                {t("equipmentTypeManagement.viewDialog.parameterSection")}
                             </Typography>
                             {detail.parameters.length > 0 ? (
                                 <Box sx={{ display: "grid", gap: 1 }}>
@@ -132,35 +135,35 @@ const EquipmentTypeViewDialog = ({
                                             }}
                                         >
                                             <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                                                {parameter.displayName || "(未命名參數)"}
+                                                {parameter.displayName || t("equipmentTypeManagement.common.unnamedParameter")}
                                             </Typography>
                                             <Typography variant="caption" color="text.secondary">
-                                                類型：{getParamTypeLabel(parameter.paramType)}
+                                                {t("equipmentTypeManagement.viewDialog.parameterTypeLabel")}: {getParamTypeLabel(parameter.paramType)}
                                             </Typography>
                                             <Typography variant="caption" color="text.secondary">
-                                                單位：{parameter.units.length > 0 ? parameter.units.join(", ") : "-"}
+                                                {t("equipmentTypeManagement.viewDialog.parameterUnitLabel")}: {parameter.units.length > 0 ? parameter.units.join(", ") : "-"}
                                             </Typography>
                                             <Typography variant="caption" color="text.secondary">
-                                                描述：{parameter.description || "-"}
+                                                {t("equipmentTypeManagement.viewDialog.parameterDescriptionLabel")}: {parameter.description || "-"}
                                             </Typography>
                                         </Box>
                                     ))}
                                 </Box>
                             ) : (
                                 <Typography variant="body2" color="text.secondary">
-                                    目前沒有設備類型參數
+                                    {t("equipmentTypeManagement.viewDialog.noParameters")}
                                 </Typography>
                             )}
                         </Box>
                     </>
                 ) : (
                     <Typography variant="body2" color="text.secondary">
-                        無法取得設備類型詳細資料
+                        {t("equipmentTypeManagement.viewDialog.loadFailed")}
                     </Typography>
                 )}
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose}>關閉</Button>
+                <Button onClick={onClose}>{t("equipmentTypeManagement.common.close")}</Button>
             </DialogActions>
         </Dialog>
     );

@@ -10,6 +10,7 @@ import {
     Typography,
 } from "@mui/material";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { APIConnectionConfigDetail, ConnectionConfigItem, OPCUAConnectionConfigDetail } from "@/api/types/connectionConfig";
 import { protocolTypeLabelMap, sourceTypeLabelMap, statusLabelMap } from "@/api/types/shared";
 import formatDateTime from "@/helpers/formatDateTime";
@@ -19,6 +20,7 @@ import useCrudOperationState from "@/hooks/useCrudOperationState";
 import { connectionConfigService } from "@/api/services/connectionConfigService";
 import { useEffect } from "react";
 import { protocolTypeConfig, type ProtocolFields } from "../helpers/protocolTypeConfig";
+import { getStatusText } from "@/helpers";
 
 type SourceViewDialogProps = {
     dialogOpen: boolean;
@@ -41,6 +43,7 @@ const Row = ({ label, value }: { label: string; value?: string | number | null }
 );
 
 const SourceViewDialog = ({ dialogOpen, onClose, source }: SourceViewDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const { withLoading } = useCrudOperationState();
     const [fields, setFields] = useState<ProtocolFields[] | null>(null);
     const [detailData, setDetailData] = useState<SourceDetail | null>(null);
@@ -48,7 +51,7 @@ const SourceViewDialog = ({ dialogOpen, onClose, source }: SourceViewDialogProps
     const fieldFormatters: Partial<Record<string, FieldFormatter>> = {
         sourceType: (data) => sourceTypeLabelMap[data.sourceType] ?? String(data.sourceType),
         protocolType: (data) => protocolTypeLabelMap[data.protocolType] ?? String(data.protocolType),
-        status: (data) => statusLabelMap[data.status] ?? String(data.status),
+        status: (data) => t(`${getStatusText(data.status, t)}`),
         createdAt: (data) => formatDateTime(data.createdAt),
         updatedAt: (data) => formatDateTime(data.updatedAt),
     };
@@ -58,7 +61,9 @@ const SourceViewDialog = ({ dialogOpen, onClose, source }: SourceViewDialogProps
         // console.log("getFieldValue", fieldKey, data, formatter);
         if (formatter) return formatter(data);
 
-        const rawValue = (data as unknown as Record<string, unknown>)[fieldKey];
+        const rawValue =
+
+            (data as unknown as Record<string, unknown>)[fieldKey];
 
         if (rawValue == null || rawValue === undefined || rawValue === "") {
             return "-";
@@ -66,7 +71,7 @@ const SourceViewDialog = ({ dialogOpen, onClose, source }: SourceViewDialogProps
         else if (typeof rawValue === "string" || typeof rawValue === "number") {
             return rawValue;
         } else if (typeof rawValue === "boolean") {
-            return rawValue ? "是" : "否";
+            return rawValue ? t("shared.yes") : t("shared.no");
         }
 
         return JSON.stringify(rawValue);
@@ -91,7 +96,7 @@ const SourceViewDialog = ({ dialogOpen, onClose, source }: SourceViewDialogProps
     return (
         <Dialog open={dialogOpen} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle>
-                <TitleText title="來源詳情" />
+                <TitleText title={t("sourceManagement.dialog.view.title")} />
             </DialogTitle>
             <DialogContent sx={{ pt: 1 }}>
                 {!source ? (
@@ -110,7 +115,7 @@ const SourceViewDialog = ({ dialogOpen, onClose, source }: SourceViewDialogProps
                                 {field.key === "scheduledTask" ? (
                                     <Box sx={{ py: 1 }}>
                                         <Typography variant="body2" color="text.primary" sx={{ mb: 1 }}>
-                                            {field.label}
+                                            {t(`sourceManagement.dialog.add.${field.label}`)}
                                         </Typography>
                                         {!detailData?.scheduledTask?.length ? (
                                             <Typography variant="body2" color="text.secondary">-</Typography>
@@ -128,13 +133,13 @@ const SourceViewDialog = ({ dialogOpen, onClose, source }: SourceViewDialogProps
                                                         }}
                                                     >
                                                         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-                                                            {task.taskName || "未命名任務"}
+                                                            {task.taskName || t("sourceManagement.dialog.view.unnamedTask")}
                                                         </Typography>
                                                         <Typography variant="body2" color="text.secondary">
-                                                            掃描頻率: {cronExpressionToHumanText(task.cronExpression)}
+                                                            {t("sourceManagement.dialog.view.scanRate")}: {cronExpressionToHumanText(task.cronExpression, t)}
                                                         </Typography>
                                                         <Typography variant="body2" color="text.secondary">
-                                                            狀態: {statusLabelMap[task.status] ?? String(task.status)}
+                                                            {t("sourceManagement.dialog.view.status")}: {statusLabelMap[task.status] ?? String(task.status)}
                                                         </Typography>
                                                     </Box>
                                                 ))}
@@ -143,7 +148,7 @@ const SourceViewDialog = ({ dialogOpen, onClose, source }: SourceViewDialogProps
                                     </Box>
                                 ) : (
                                     <Row
-                                        label={field.label}
+                                        label={t(`sourceManagement.dialog.add.${field.label}`)}
                                         value={detailData ? getFieldValue(field.key, detailData) : "-"}
                                     />
                                 )}
@@ -154,7 +159,7 @@ const SourceViewDialog = ({ dialogOpen, onClose, source }: SourceViewDialogProps
                 )}
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose}>關閉</Button>
+                <Button onClick={onClose}>{t("sourceManagement.dialog.view.close")}</Button>
             </DialogActions>
         </Dialog>
     );

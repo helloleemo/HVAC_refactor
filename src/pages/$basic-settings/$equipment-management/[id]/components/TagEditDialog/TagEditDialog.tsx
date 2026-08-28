@@ -5,24 +5,18 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
-    MenuItem,
+    // MenuItem,
     Skeleton,
     TextField,
 } from "@mui/material";
-import {
-    AiTrainingFlagNum,
-    aiTrainingFlagLabelMap,
-    ConfigStatusNum,
-    statusLabelMap,
-    type AiTrainingFlagTypes,
-    type StatusTypes,
-} from "@/api/types/shared";
 import TitleText from "@/components/TitleText";
 import TranslationsEditor from "@/components/TranslationsEditor";
 import TagEditDialogSettingDialog from "./TagEditDialogSettingDialog";
 import { useTagEditDialogState, type TagEditDialogProps } from "./useTagEditDialogState";
+import { useTranslation } from "react-i18next";
 
 const TagEditDialog = ({ dialogOpen, onClose, tag, onSubmit, submitting = false }: TagEditDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const state = useTagEditDialogState({ dialogOpen, onClose, tag, onSubmit, submitting });
 
     const {
@@ -40,7 +34,7 @@ const TagEditDialog = ({ dialogOpen, onClose, tag, onSubmit, submitting = false 
         <>
             <Dialog open={dialogOpen} onClose={handleClose} maxWidth="sm" fullWidth>
                 <DialogTitle>
-                    <TitleText title="編輯點位" />
+                    <TitleText title={t("equipmentManagement.tagDialog.edit.title")} />
                 </DialogTitle>
                 <DialogContent sx={{ pt: 2 }}>
                     <Box sx={{ display: "grid", gap: 2, mt: 1 }}>
@@ -54,14 +48,14 @@ const TagEditDialog = ({ dialogOpen, onClose, tag, onSubmit, submitting = false 
                             <TranslationsEditor
                                 value={form.translations}
                                 onChange={(translations) => handleChange("translations", translations)}
-                                displayNameLabel="點位名稱"
-                                descriptionLabel="描述"
+                                displayNameLabel={t("equipmentManagement.tagDialog.cardList.tagName")}
+                                descriptionLabel={t("equipmentManagement.details.fields.description")}
                             />
                         )}
 
                         <TextField
                             fullWidth
-                            label="單位"
+                            label={t("equipmentManagement.tagDialog.cardList.unit")}
                             value={form.unit}
                             onChange={(event) => handleChange("unit", event.target.value)}
                         />
@@ -72,7 +66,7 @@ const TagEditDialog = ({ dialogOpen, onClose, tag, onSubmit, submitting = false 
                                 onClick={() => setSettingDialogOpen(true)}
                                 disabled={isFetchingDetail || !tag}
                             >
-                                設定參數值
+                                {t("equipmentManagement.tagDialog.cardList.setParameter")}
                             </Button>
                         </Box>
                         {/* <TextField
@@ -99,9 +93,9 @@ const TagEditDialog = ({ dialogOpen, onClose, tag, onSubmit, submitting = false 
                     </Box>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleClose} disabled={submitting}>取消</Button>
+                    <Button onClick={handleClose} disabled={submitting}>{t("shared.cancel")}</Button>
                     <Button variant="contained" onClick={() => void handleSubmit()} disabled={!canSubmit || submitting || isFetchingDetail}>
-                        儲存
+                        {t("shared.save")}
                     </Button>
                 </DialogActions>
             </Dialog>

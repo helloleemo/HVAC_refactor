@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FilterTabs, SearchBar } from "@/components";
 import SectionLayout from "@/components/SectionLayout";
 import TitleText from "@/components/TitleText";
@@ -8,7 +9,7 @@ import useDialogTarget from "@/hooks/useDialogTarget";
 import useDataGridPagination from "@/hooks/useDataGridPagination";
 import useOpenDialog from "@/hooks/useOpenDialog";
 import { tagService } from "@/api/services/tagService";
-import { TagTypeNum, tagTypeLabelMap } from "@/api/types/shared";
+import { TagTypeNum } from "@/api/types/shared";
 import type { TagItem } from "@/api/types/tag";
 import TagDataGrid from "./TagDataGrid";
 import TagViewDialog from "./TagViewDialog";
@@ -19,6 +20,7 @@ const ALL_TAG_TYPE_TAB = "all";
 type TagListQuery = NonNullable<Parameters<typeof tagService.getList>[0]>;
 
 const TagManagement = () => {
+    const { t, i18n } = useTranslation("basicSettings");
     const [tags, setTags] = useState<TagItem[]>([])
     const [rowCount, setRowCount] = useState(0)
     const [selectedTagType, setSelectedTagType] = useState<string>(ALL_TAG_TYPE_TAB)
@@ -45,12 +47,12 @@ const TagManagement = () => {
             : undefined;
 
     const tagTypeTabs = useMemo(() => ([
-        { value: ALL_TAG_TYPE_TAB, label: "全部" },
-        { value: String(TagTypeNum.REQUIRED), label: tagTypeLabelMap[TagTypeNum.REQUIRED] },
-        { value: String(TagTypeNum.OPTIONAL), label: tagTypeLabelMap[TagTypeNum.OPTIONAL] },
-        { value: String(TagTypeNum.FORMULA), label: tagTypeLabelMap[TagTypeNum.FORMULA] },
-        { value: String(TagTypeNum.OUTPUT), label: tagTypeLabelMap[TagTypeNum.OUTPUT] },
-    ]), []);
+        { value: ALL_TAG_TYPE_TAB, label: t("TagManagement.tabs.all") },
+        { value: String(TagTypeNum.REQUIRED), label: t("TagManagement.tabs.required") },
+        { value: String(TagTypeNum.OPTIONAL), label: t("TagManagement.tabs.optional") },
+        { value: String(TagTypeNum.FORMULA), label: t("TagManagement.tabs.formula") },
+        { value: String(TagTypeNum.OUTPUT), label: t("TagManagement.tabs.output") },
+    ]), [t]);
 
     const getData = async (
         keyword = normalizedSearchValue,
@@ -116,7 +118,7 @@ const TagManagement = () => {
         return () => {
             window.clearTimeout(timerId);
         };
-    }, [normalizedSearchValue, selectedTagTypeQuery, paginationModel.page, paginationModel.pageSize, sortBy, isAscending])
+    }, [normalizedSearchValue, selectedTagTypeQuery, paginationModel.page, paginationModel.pageSize, sortBy, isAscending, i18n.language])
 
     return (
         <SectionLayout>
@@ -128,12 +130,12 @@ const TagManagement = () => {
                     mb: 2,
                 }}
             >
-                <TitleText title="點位管理" />
+                <TitleText title={t("TagManagement.title")} />
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                     <SearchBar
                         value={searchValue}
                         onChange={handleSearchChange}
-                        placeholder="搜尋點位名稱"
+                        placeholder={t("TagManagement.search")}
                         sx={{ width: 280 }}
                     />
 

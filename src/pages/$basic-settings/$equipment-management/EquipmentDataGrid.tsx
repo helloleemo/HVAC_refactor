@@ -1,12 +1,12 @@
 import { DataGrid, type GridColDef, type GridSortModel } from "@mui/x-data-grid";
-import { statusLabelMap } from "@/api/types/shared";
 import type { EquipmentItem } from "@/api/types/equipment";
 import formatDateTime from "@/helpers/formatDateTime";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
-import N30x30ArrowRight from "@/components/icons/generated/N30x30ArrowRight";
 import N30x30OptionsDelete from "@/components/icons/generated/N30x30OptionsDelete";
 import N30x30OptionsEyesopen from "@/components/icons/generated/N30x30OptionsEyesopen";
+import { useTranslation } from "react-i18next";
+import { getStatusText } from "@/helpers/getStatusText";
 type EquipmentDataGridProps = {
     rows?: EquipmentItem[];
     loading?: boolean;
@@ -30,6 +30,7 @@ const EquipmentDataGrid = ({
     onView,
     onDelete,
 }: EquipmentDataGridProps) => {
+    const { t } = useTranslation("basicSettings");
     const pageSizeOptions = [10, 20, 50];
 
     const handleViewClick = (row: EquipmentItem) => {
@@ -43,7 +44,7 @@ const EquipmentDataGrid = ({
     const columns: GridColDef<EquipmentItem>[] = [
         {
             field: "no",
-            headerName: "序號",
+            headerName: t("equipmentManagement.table.no"),
             width: 90,
             sortable: false,
             filterable: false,
@@ -54,15 +55,15 @@ const EquipmentDataGrid = ({
             },
         },
         {
-            field: "equipmentCode", headerName: "設備代碼", minWidth: 160, flex: 1,
+            field: "equipmentCode", headerName: t("equipmentManagement.table.equipmentCode"), minWidth: 160, flex: 1,
             sortable: false,
             renderCell: ({ value }) => <span>{value || "-"}</span>,
 
         },
-        { field: "name", headerName: "設備名稱", minWidth: 220, flex: 1, sortable: false },
-        { field: "categoryName", headerName: "設備類型", minWidth: 180, flex: 1, sortable: false },
+        { field: "name", headerName: t("equipmentManagement.table.name"), minWidth: 220, flex: 1, sortable: false },
+        { field: "categoryName", headerName: t("equipmentManagement.table.categoryName"), minWidth: 180, flex: 1, sortable: false },
         {
-            field: "description", headerName: "描述", minWidth: 240, flex: 1.2,
+            field: "description", headerName: t("equipmentManagement.table.description"), minWidth: 240, flex: 1.2,
             sortable: false,
             renderCell: ({ value }) => <span>{value || "-"}</span>,
 
@@ -70,49 +71,49 @@ const EquipmentDataGrid = ({
 
         {
             field: "status",
-            headerName: "狀態",
+            headerName: t("equipmentManagement.table.status"),
             width: 120,
             sortable: false,
             renderCell: (params) => (
                 <Box sx={{ display: "flex", height: "100%", alignItems: "center" }}>
-                    {statusLabelMap[params.row.status] ?? params.row.status}
+                    {t(getStatusText(params.row.status, t))}
                 </Box>
             ),
         },
         {
             field: "createdAt",
-            headerName: "建立時間",
+            headerName: t("equipmentManagement.table.createdAt"),
             minWidth: 180,
             renderCell: ({ value }) => <span>{formatDateTime(value)}</span>,
         },
         {
             field: "updatedAt",
-            headerName: "更新時間",
+            headerName: t("equipmentManagement.table.updatedAt"),
             minWidth: 180,
             renderCell: ({ value }) => <span>{formatDateTime(value)}</span>,
         },
         {
             field: "actions",
-            headerName: "操作",
+            headerName: t("equipmentManagement.table.actions"),
             width: 144,
             sortable: false,
             filterable: false,
             renderCell: (params) => (
                 <Box sx={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", gap: 0.5, width: "100%" }}>
                     <IconButton
+                        onClick={() => { handleViewClick(params.row); }}
+                        size="small"
+                        sx={{ p: 0.5 }}
+                    >
+                        <N30x30OptionsEyesopen accentColor="text.primary" />
+
+                    </IconButton>
+                    <IconButton
                         onClick={() => { handleDeleteClick(params.row); }}
                         size="small"
                         sx={{ p: 0.5 }}
                     >
                         <N30x30OptionsDelete accentColor="error.main" />
-                    </IconButton>
-                    <IconButton
-                        onClick={() => { handleViewClick(params.row); }}
-                        size="small"
-                        sx={{ p: 0.5 }}
-                    >
-                      <N30x30OptionsEyesopen accentColor="text.primary" />
-
                     </IconButton>
 
                 </Box>

@@ -8,19 +8,21 @@ import {
     DialogTitle,
     MenuItem,
     TextField,
-    Typography,
+    // Typography,
 } from "@mui/material";
 import { FilterTabs } from "@/components";
 import AddEquipmentTagDialogSourceSetting from "./AddEquipmentTagDialogSourceSetting";
 import AddEquipmentTagDialogCustomSetting from "./AddEquipmentTagDialogCustomSetting";
 import type { ValueMode } from "./addEquipmentTagDialog.types";
-import type { UseAddEquipmentTagDialogStateResult } from "./useAddEquipmentTagDialogState";
+import type { UseAddEquipmentTagDialogStateResult } from "../useAddEquipmentTagDialogState";
+import { useTranslation } from "react-i18next";
 
 interface AddEquipmentTagDialogSettingDialogProps {
     state: UseAddEquipmentTagDialogStateResult;
 }
 
 const AddEquipmentTagDialogSettingDialog = ({ state }: AddEquipmentTagDialogSettingDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const {
         settingDialogOpen,
         handleCloseSettingDialog,
@@ -73,7 +75,7 @@ const AddEquipmentTagDialogSettingDialog = ({ state }: AddEquipmentTagDialogSett
 
     return (
         <Dialog open={settingDialogOpen} onClose={handleCloseSettingDialog} fullWidth maxWidth="lg">
-            <DialogTitle>設定參數值</DialogTitle>
+            <DialogTitle>{t("equipmentManagement.tagDialog.settingDialog.title")}</DialogTitle>
             <DialogContent sx={{ pt: 1.5 }}>
                 <FilterTabs
                     value={settingMode}
@@ -83,8 +85,8 @@ const AddEquipmentTagDialogSettingDialog = ({ state }: AddEquipmentTagDialogSett
                         setFormulaValidationText("");
                     }}
                     tabs={[
-                        { value: "source", label: "來源點位" },
-                        { value: "custom", label: "自定點位" },
+                        { value: "source", label: t("equipmentManagement.tagDialog.settingDialog.sourceTab") },
+                        { value: "custom", label: t("equipmentManagement.tagDialog.settingDialog.customTab") },
                     ]}
                 />
 
@@ -101,14 +103,16 @@ const AddEquipmentTagDialogSettingDialog = ({ state }: AddEquipmentTagDialogSett
                             <TextField
                                 select
                                 fullWidth
-                                label="掃描頻率"
+                                label={t("equipmentManagement.tagDialog.settingDialog.schedule")}
                                 value={settingScheduleTaskId}
                                 onChange={(event) => setSettingScheduleTaskId(event.target.value)}
                                 disabled={isLoadingSchedules || scheduleOptions.length === 0}
                             >
                                 {scheduleOptions.length === 0 ? (
                                     <MenuItem value="" disabled>
-                                        {isLoadingSchedules ? "讀取中..." : "沒有可用掃描頻率"}
+                                        {isLoadingSchedules
+                                            ? t("equipmentManagement.tagDialog.settingDialog.loading")
+                                            : t("equipmentManagement.tagDialog.settingDialog.noSchedules")}
                                     </MenuItem>
                                 ) : (
                                     scheduleOptions.map((schedule) => (
@@ -138,14 +142,16 @@ const AddEquipmentTagDialogSettingDialog = ({ state }: AddEquipmentTagDialogSett
                             <TextField
                                 select
                                 fullWidth
-                                label="掃描頻率"
+                                label={t("equipmentManagement.tagDialog.settingDialog.schedule")}
                                 value={settingScheduleTaskId}
                                 onChange={(event) => setSettingScheduleTaskId(event.target.value)}
                                 disabled={isLoadingSchedules || scheduleOptions.length === 0}
                             >
                                 {scheduleOptions.length === 0 ? (
                                     <MenuItem value="" disabled>
-                                        {isLoadingSchedules ? "讀取中..." : "沒有可用掃描頻率"}
+                                        {isLoadingSchedules
+                                            ? t("equipmentManagement.tagDialog.settingDialog.loading")
+                                            : t("equipmentManagement.tagDialog.settingDialog.noSchedules")}
                                     </MenuItem>
                                 ) : (
                                     scheduleOptions.map((schedule) => (
@@ -197,9 +203,9 @@ const AddEquipmentTagDialogSettingDialog = ({ state }: AddEquipmentTagDialogSett
                 )}
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleCloseSettingDialog}>取消</Button>
+                <Button onClick={handleCloseSettingDialog}>{t("shared.cancel")}</Button>
                 <Button variant="contained" onClick={handleConfirmSetting} disabled={!canConfirmSetting}>
-                    確認
+                    {t("shared.confirm")}
                 </Button>
             </DialogActions>
         </Dialog>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { APIConnectionConfigAddRequest, OPCUAConnectionConfigAddRequest } from "@/api/types/connectionConfig";
 import { editTypeConfig } from "../helpers/protocolTypeConfig";
 import SourceFormDialog from "./SourceFormDialog";
@@ -25,6 +26,7 @@ const SourceAddDialog = ({
     onSubmit,
     submitting = false,
 }: SourceAddDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const [activeStep, setActiveStep] = useState(0);
     const [form, setForm] = useState<SourceFormState>(initialSourceForm);
     const [errorText, setErrorText] = useState("");
@@ -84,7 +86,7 @@ const SourceAddDialog = ({
         <SourceFormDialog
             activeStep={activeStep}
             dialogOpen={dialogOpen}
-            emptyProtocolMessage="目前協定類型無可設定參數。"
+            emptyProtocolMessage={t("sourceManagement.dialog.add.emptyProtocol")}
             errorText={errorText}
             form={form}
             onBack={() => setActiveStep(0)}
@@ -94,9 +96,9 @@ const SourceAddDialog = ({
             onSubmit={handleSubmit}
             protocolFields={protocolFields}
             requiredProtocolKeys={requiredProtocolKeys}
-            submitLabel="建立"
+            submitLabel={t("sourceManagement.dialog.add.submit")}
             submitting={submitting}
-            title="新增來源"
+            title={t("sourceManagement.dialog.add.title")}
         />
     );
 };

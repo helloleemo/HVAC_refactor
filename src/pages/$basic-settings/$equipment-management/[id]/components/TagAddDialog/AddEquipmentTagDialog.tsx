@@ -2,7 +2,8 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/
 import AddEquipmentTagDialogCardList from "./AddEquipmentTagDialogCardList";
 import AddEquipmentTagDialogTemplatePicker from "./AddEquipmentTagDialogTemplatePicker";
 import AddEquipmentTagDialogSettingDialog from "./AddEquipmentTagDialogSettingDialog";
-import { useAddEquipmentTagDialogState } from "./useAddEquipmentTagDialogState";
+import { useAddEquipmentTagDialogState } from "../useAddEquipmentTagDialogState";
+import { useTranslation } from "react-i18next";
 
 interface AddEquipmentTagDialogProps {
     dialogOpen: boolean;
@@ -19,6 +20,7 @@ const AddEquipmentTagDialog = ({
     onClose,
     onRefresh,
 }: AddEquipmentTagDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const state = useAddEquipmentTagDialogState({
         dialogOpen,
         equipmentId,
@@ -29,7 +31,7 @@ const AddEquipmentTagDialog = ({
 
     return (
         <Dialog open={dialogOpen} onClose={state.handleClose} fullWidth maxWidth="md">
-            <DialogTitle>新增設備點位</DialogTitle>
+            <DialogTitle>{t("equipmentManagement.tagDialog.add.title")}</DialogTitle>
             <DialogContent sx={{ pt: 2 }}>
                 <AddEquipmentTagDialogCardList
                     equipmentCategoryId={equipmentCategoryId}
@@ -47,7 +49,7 @@ const AddEquipmentTagDialog = ({
                 />
             </DialogContent>
             <DialogActions>
-                <Button onClick={state.handleClose}>關閉</Button>
+                <Button onClick={state.handleClose}>{t("shared.close")}</Button>
             </DialogActions>
 
             <AddEquipmentTagDialogTemplatePicker

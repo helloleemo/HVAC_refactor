@@ -2,7 +2,6 @@ import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import Box from "@mui/material/Box";
 import type { TagItem } from "@/api/types/equipment";
 import { tagService } from "@/api/services/tagService";
-import { aiTrainingFlagLabelMap, statusLabelMap } from "@/api/types/shared";
 import formatDateTime from "@/helpers/formatDateTime";
 import createDataGridActionsColumn from "@/helpers/createDataGridActionsColumn";
 import useDataGridPagination from "@/hooks/useDataGridPagination";
@@ -12,6 +11,8 @@ import useOpenDialog from "@/hooks/useOpenDialog";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
 import TagViewDialog from "./components/TagViewDialog";
 import TagEditDialog, { type TagEditPayload } from "./components/TagEditDialog";
+import { useTranslation } from "react-i18next";
+import { getStatusText } from "@/helpers/getStatusText";
 
 interface EquipmentTagDatagridProps {
     equipmentId: string;
@@ -21,6 +22,7 @@ interface EquipmentTagDatagridProps {
 }
 
 const EquipmentTagDatagrid = ({ equipmentId, equipmentCategoryId, tags, onRefresh }: EquipmentTagDatagridProps) => {
+    const { t } = useTranslation("basicSettings");
     void equipmentId;
     void equipmentCategoryId;
 
@@ -96,7 +98,7 @@ const EquipmentTagDatagrid = ({ equipmentId, equipmentCategoryId, tags, onRefres
     const columns: GridColDef<TagItem>[] = [
         {
             field: "no",
-            headerName: "序號",
+            headerName: t("equipmentManagement.tagTable.no"),
             width: 90,
             sortable: false,
             filterable: false,
@@ -108,47 +110,47 @@ const EquipmentTagDatagrid = ({ equipmentId, equipmentCategoryId, tags, onRefres
         },
         {
             field: "name",
-            headerName: "點位名稱",
+            headerName: t("equipmentManagement.tagTable.name"),
             minWidth: 220,
             flex: 1,
             renderCell: ({ value }) => <span>{value || "-"}</span>,
         },
         {
             field: "tagType",
-            headerName: "類型",
+            headerName: t("equipmentManagement.tagTable.tagType"),
             minWidth: 80,
             flex: 1,
             renderCell: ({ value }) => <span>{value || "-"}</span>,
         },
         {
             field: "aiTraining",
-            headerName: "AI 訓練",
+            headerName: t("equipmentManagement.tagTable.aiTraining"),
             minWidth: 80,
             renderCell: (params) => (
                 <Box sx={{ display: "flex", height: "100%", alignItems: "center" }}>
-                    {aiTrainingFlagLabelMap[params.row.aiTraining] ?? params.row.aiTraining}
+                    {params.row.aiTraining === 1 ? t("shared.yes") : params.row.aiTraining === 0 ? t("shared.no") : String(params.row.aiTraining)}
                 </Box>
             ),
         },
         {
             field: "status",
-            headerName: "狀態",
+            headerName: t("equipmentManagement.tagTable.status"),
             width: 120,
             renderCell: (params) => (
                 <Box sx={{ display: "flex", height: "100%", alignItems: "center" }}>
-                    {statusLabelMap[params.row.status] ?? params.row.status}
+                    {t(getStatusText(params.row.status, t))}
                 </Box>
             ),
         },
         {
             field: "createdAt",
-            headerName: "建立時間",
+            headerName: t("equipmentManagement.tagTable.createdAt"),
             minWidth: 180,
             renderCell: ({ value }) => <span>{formatDateTime(value)}</span>,
         },
         {
             field: "updatedAt",
-            headerName: "更新時間",
+            headerName: t("equipmentManagement.tagTable.updatedAt"),
             minWidth: 180,
             renderCell: ({ value }) => <span>{formatDateTime(value)}</span>,
         },
@@ -189,8 +191,8 @@ const EquipmentTagDatagrid = ({ equipmentId, equipmentCategoryId, tags, onRefres
 
             <DeleteConfirmDialog
                 open={Boolean(open.delete)}
-                title="確認刪除"
-                description="這個操作無法復原，確定要刪除這個點位嗎？"
+                title={t("equipmentManagement.tagTable.delete.title")}
+                description={t("equipmentManagement.tagTable.delete.description")}
                 itemName={target.delete?.name}
                 onCancel={handleCloseDeleteDialog}
                 onConfirm={handleConfirmDelete}

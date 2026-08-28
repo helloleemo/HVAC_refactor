@@ -10,8 +10,9 @@ import {
     Typography,
 } from "@mui/material";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import type { ScheduledTaskItem } from "@/api/types/scheduleTask";
-import { statusLabelMap } from "@/api/types/shared";
+// import { statusLabelMap } from "@/api/types/shared";
 import formatDateTime from "@/helpers/formatDateTime";
 import { cronExpressionToHumanText } from "../utils/cronExpression";
 import {
@@ -19,6 +20,7 @@ import {
 } from "../utils/connectionConfigOptions";
 import useConnectionConfigOptions from "../hooks/useConnectionConfigOptions";
 import TitleText from "@/components/TitleText";
+import { getStatusText } from "@/helpers/getStatusText";
 
 type ScheduleViewDialogProps = {
     dialogOpen: boolean;
@@ -31,6 +33,7 @@ const ScheduleViewDialog = ({
     onClose,
     schedule,
 }: ScheduleViewDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const {
         sourceOptions,
         isSourceOptionsLoading,
@@ -58,7 +61,7 @@ const ScheduleViewDialog = ({
     return (
         <Dialog open={dialogOpen} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle>
-                <TitleText title="來源管理" />
+                <TitleText title={t("scanRateManagement.title")} />
             </DialogTitle>
             <DialogContent sx={{ pt: 1 }}>
                 {!schedule ? (
@@ -72,24 +75,24 @@ const ScheduleViewDialog = ({
                     </Box>
                 ) : (
                     <>
-                        <Row label="ID" value={schedule.id} />
+                        <Row label={t("scanRateManagement.dialog.view.id")} value={schedule.id} />
                         <Divider />
-                        <Row label="來源設定" value={sourceConfigDisplay} />
+                        <Row label={t("scanRateManagement.dialog.view.sourceSettings")} value={sourceConfigDisplay} />
                         <Divider />
-                        <Row label="任務名稱" value={schedule.taskName} />
+                        <Row label={t("scanRateManagement.dialog.view.taskName")} value={schedule.taskName} />
                         <Divider />
-                        <Row label="排程週期" value={cronExpressionToHumanText(schedule.cronExpression)} />
+                        <Row label={t("scanRateManagement.dialog.view.cronExpression")} value={cronExpressionToHumanText(schedule.cronExpression, t)} />
                         <Divider />
-                        <Row label="狀態" value={statusLabelMap[schedule.status] ?? String(schedule.status)} />
+                        <Row label={t("scanRateManagement.dialog.view.status")} value={t(getStatusText(schedule.status, t))} />
                         <Divider />
-                        <Row label="建立時間" value={formatDateTime(schedule.createdAt)} />
+                        <Row label={t("scanRateManagement.dialog.view.createdAt")} value={formatDateTime(schedule.createdAt)} />
                         <Divider />
-                        <Row label="更新時間" value={formatDateTime(schedule.updatedAt)} />
+                        <Row label={t("scanRateManagement.dialog.view.updatedAt")} value={formatDateTime(schedule.updatedAt)} />
                     </>
                 )}
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose}>關閉</Button>
+                <Button onClick={onClose}>{t("shared.close")}</Button>
             </DialogActions>
         </Dialog>
     );

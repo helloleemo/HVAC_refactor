@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import type { TagItem } from "@/api/types/tag";
 import FORMULAS from "../../helpers/formulas";
+import { useTranslation } from "react-i18next";
 
 interface FormulaEntry {
     id: string;
@@ -65,11 +66,12 @@ const TagEditDialogCustomSetting = ({
     formulaValidationText,
     isFormulaValidated,
 }: TagEditDialogCustomSettingProps) => {
+    const { t } = useTranslation("basicSettings");
     return (
         <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1.2fr", gap: 2, mt: 2 }}>
             <Box>
                 <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                    可用點位
+                    {t("equipmentManagement.tagDialog.customSetting.availableTags")}
                 </Typography>
 
                 {isLoadingFormulaTags ? (
@@ -80,7 +82,7 @@ const TagEditDialogCustomSetting = ({
                     <Stack spacing={1} sx={{ maxHeight: 280, overflowY: "auto", p: 1 }}>
                         {formulaTagOptions.length === 0 ? (
                             <Typography variant="body2" color="text.secondary">
-                                目前沒有可用點位。
+                                {t("equipmentManagement.tagDialog.customSetting.noTags")}
                             </Typography>
                         ) : (
                             formulaTagOptions.map((tag) => {
@@ -107,7 +109,7 @@ const TagEditDialogCustomSetting = ({
 
             <Box sx={{ p: 2, border: 1, borderColor: "divider", borderRadius: 1 }}>
                 <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                    公式設定
+                    {t("equipmentManagement.tagDialog.customSetting.formulaSetting")}
                 </Typography>
 
                 <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2 }}>
@@ -131,7 +133,7 @@ const TagEditDialogCustomSetting = ({
                     inputRef={formulaInputRef}
                     value={settingFormula}
                     onChange={(event) => onFormulaChange(event.target.value)}
-                    placeholder="例如：LOG([室外溫度]) + [出水溫度]"
+                    placeholder={t("equipmentManagement.tagDialog.customSetting.formulaPlaceholder")}
                 />
 
                 {formulaEntries.length > 0 ? (
@@ -171,14 +173,14 @@ const TagEditDialogCustomSetting = ({
 
                         <Box sx={{ display: "block", width: "100%" }}>
                             <Typography sx={{ fontSize: 14, lineHeight: 1.6, color: "text.secondary", whiteSpace: "pre-wrap" }}>
-                                請點擊
+                                {t("equipmentManagement.tagDialog.customSetting.clickTagPrefix")}
                                 <Chip
                                     color="warning"
                                     variant="outlined"
-                                    label="點位"
+                                    label={t("equipmentManagement.tagDialog.customSetting.tagChip")}
                                     sx={{ fontSize: 11.5, height: 20, mx: 1 }}
                                 />
-                                輸入供驗證公式的數值
+                                {t("equipmentManagement.tagDialog.customSetting.clickTagSuffix")}
                             </Typography>
                         </Box>
                     </Box>
@@ -200,22 +202,24 @@ const TagEditDialogCustomSetting = ({
                                     event.currentTarget.blur();
                                 }
                             }}
-                            label="輸入數值"
-                            placeholder="請輸入數值"
+                            label={t("equipmentManagement.tagDialog.customSetting.inputValue")}
+                            placeholder={t("equipmentManagement.tagDialog.customSetting.inputValuePlaceholder")}
                         />
                     </Box>
                 ) : null}
 
                 <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 2, mt: 2 }}>
                     <Button variant="text" onClick={onResetFormula}>
-                        清空
+                        {t("equipmentManagement.tagDialog.customSetting.clear")}
                     </Button>
                     <Button
                         variant="outlined"
                         onClick={onValidateFormula}
                         disabled={isValidatingFormula || selectedFormulaTagIds.length === 0 || !settingFormula.trim()}
                     >
-                        {isValidatingFormula ? "驗證中..." : "驗證公式"}
+                        {isValidatingFormula
+                            ? t("equipmentManagement.tagDialog.customSetting.validating")
+                            : t("equipmentManagement.tagDialog.customSetting.validateFormula")}
                     </Button>
                 </Box>
 

@@ -3,7 +3,7 @@ import type { PaginationParams } from "@/api/base"
 import type {
     UserCreateRequest,
     UserDetail,
-    UserItem,
+    // UserItem,
     UserListResponse,
     UserOrgLevelItem,
     UserPermissionItem,

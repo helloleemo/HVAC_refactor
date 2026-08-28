@@ -1,10 +1,12 @@
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import type { ConnectionConfigItem } from "@/api/types/connectionConfig";
-import { protocolTypeLabelMap, sourceTypeLabelMap, statusLabelMap } from "@/api/types/shared";
+import { protocolTypeLabelMap, sourceTypeLabelMap } from "@/api/types/shared";
 import createDataGridActionsColumn from "@/helpers/createDataGridActionsColumn";
 import formatDateTime from "@/helpers/formatDateTime";
 import type { GridPaginationModel } from "@mui/x-data-grid";
+import { getStatusText } from "@/helpers/getStatusText";
 
 type SourceDataGridProps = {
     rows?: ConnectionConfigItem[];
@@ -27,6 +29,7 @@ const SourceDataGrid = ({
     onEdit,
     onDelete,
 }: SourceDataGridProps) => {
+    const { t } = useTranslation("basicSettings");
     const pageSizeOptions = [10, 20, 50];
     const handleViewClick = (row: ConnectionConfigItem) => {
         onView?.(row);
@@ -43,7 +46,7 @@ const SourceDataGrid = ({
     const columns: GridColDef<ConnectionConfigItem>[] = [
         {
             field: "no",
-            headerName: "序號",
+            headerName: t("sourceManagement.table.no"),
             width: 90,
             sortable: false,
             filterable: false,
@@ -53,11 +56,11 @@ const SourceDataGrid = ({
                 return <span>{rowNo}</span>;
             },
         },
-        { field: "configName", headerName: "來源名稱", minWidth: 220, flex: 1 },
+        { field: "configName", headerName: t("sourceManagement.table.configName"), minWidth: 220, flex: 1 },
         // { field: "refId", headerName: "Ref ID", minWidth: 160, flex: 1 },
         {
             field: "sourceType",
-            headerName: "來源類型",
+            headerName: t("sourceManagement.table.sourceType"),
             minWidth: 140,
             renderCell: (params) => (
                 <Box sx={{ display: "flex", height: "100%", alignItems: "center" }}>
@@ -67,7 +70,7 @@ const SourceDataGrid = ({
         },
         {
             field: "protocolType",
-            headerName: "協定",
+            headerName: t("sourceManagement.table.protocolType"),
             minWidth: 140,
             renderCell: (params) => (
                 <Box sx={{ display: "flex", height: "100%", alignItems: "center" }}>
@@ -77,23 +80,23 @@ const SourceDataGrid = ({
         },
         {
             field: "status",
-            headerName: "狀態",
+            headerName: t("sourceManagement.table.status"),
             width: 120,
             renderCell: (params) => (
                 <Box sx={{ display: "flex", height: "100%", alignItems: "center" }}>
-                    {statusLabelMap[params.row.status] ?? params.row.status}
+                    {t(getStatusText(params.row.status, t))}
                 </Box>
             ),
         },
         {
             field: "createdAt",
-            headerName: "建立時間",
+            headerName: t("sourceManagement.table.createdAt"),
             minWidth: 180,
             renderCell: ({ value }) => <span>{formatDateTime(value)}</span>,
         },
         {
             field: "updatedAt",
-            headerName: "更新時間",
+            headerName: t("sourceManagement.table.updatedAt"),
             minWidth: 180,
             renderCell: ({ value }) => <span>{formatDateTime(value)}</span>,
         },

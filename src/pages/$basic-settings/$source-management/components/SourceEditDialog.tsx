@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type {
     APIConnectionConfigUpdateRequest,
     ConnectionConfigItem,
     OPCUAConnectionConfigUpdateRequest,
 } from "@/api/types/connectionConfig";
-import { ProtocolTypeNum } from "@/api/types/shared";
+// import { ProtocolTypeNum } from "@/api/types/shared";
 import { connectionConfigService } from "@/api/services/connectionConfigService";
 import useCrudOperationState from "@/hooks/useCrudOperationState";
 import { editTypeConfig } from "../helpers/protocolTypeConfig";
@@ -17,7 +18,7 @@ import {
     getRequiredProtocolKeys,
     getSubmitErrorMessage,
     toSourceDetailForm,
-    type SourceDetail,
+    // type SourceDetail,
     type SourceFormState,
 } from "../helpers/sourceForm";
 
@@ -36,6 +37,7 @@ const SourceEditDialog = ({
     onSubmit,
     submitting = false,
 }: SourceEditDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const [activeStep, setActiveStep] = useState(0);
     const [errorText, setErrorText] = useState("");
     const { withLoading } = useCrudOperationState({ initialLoading: false });
@@ -125,7 +127,7 @@ const SourceEditDialog = ({
         <SourceFormDialog
             activeStep={activeStep}
             dialogOpen={dialogOpen}
-            emptyProtocolMessage="目前協定類型無可編輯參數。"
+            emptyProtocolMessage={t("sourceManagement.dialog.edit.emptyProtocol")}
             errorText={errorText}
             form={form}
             onBack={() => setActiveStep(0)}
@@ -136,9 +138,9 @@ const SourceEditDialog = ({
             protocolFields={protocolFields}
             readonlyFieldKeys={new Set(["sourceType", "protocolType"])}
             requiredProtocolKeys={requiredProtocolKeys}
-            submitLabel="儲存"
+            submitLabel={t("sourceManagement.dialog.edit.submit")}
             submitting={submitting}
-            title="編輯來源"
+            title={t("sourceManagement.dialog.edit.title")}
         />
     );
 };

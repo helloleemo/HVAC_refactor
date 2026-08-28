@@ -14,6 +14,7 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import type { TagItem } from "@/api/types/equipment";
 import type { TagBoundary } from "../charts/TagValueTrendChart";
+import { useTranslation } from "react-i18next";
 
 interface BoundaryButtonProps {
     tags: TagItem[];
@@ -22,6 +23,7 @@ interface BoundaryButtonProps {
 }
 
 const BoundaryButton = ({ tags, boundaries, onChange }: BoundaryButtonProps) => {
+    const { t } = useTranslation("basicSettings");
     const [open, setOpen] = useState(false);
     const [draft, setDraft] = useState<Record<string, TagBoundary>>(boundaries);
 
@@ -66,12 +68,12 @@ const BoundaryButton = ({ tags, boundaries, onChange }: BoundaryButtonProps) => 
                 sx={{ textTransform: "none", }}
                 onClick={() => setOpen(true)}
             >
-                邊界條件設定
+                {t("equipmentManagement.trend.boundary.button")}
             </Button>
 
             <Dialog open={open} onClose={handleClose} maxWidth="xs" fullWidth>
                 <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    邊界條件設定
+                    {t("equipmentManagement.trend.boundary.title")}
                     <IconButton size="small" onClick={handleClose}>
                         <CloseIcon fontSize="small" />
                     </IconButton>
@@ -79,7 +81,7 @@ const BoundaryButton = ({ tags, boundaries, onChange }: BoundaryButtonProps) => 
                 <DialogContent dividers>
                     {tags.length === 0 ? (
                         <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                            尚未有建模點位資料
+                            {t("equipmentManagement.details.noModelingData")}
                         </Typography>
                     ) : (
                         <Stack spacing={2}>
@@ -93,7 +95,7 @@ const BoundaryButton = ({ tags, boundaries, onChange }: BoundaryButtonProps) => 
                                         </Typography>
                                         <Stack direction="row" spacing={1.5}>
                                             <TextField
-                                                label="下界"
+                                                label={t("equipmentManagement.trend.boundary.min")}
                                                 type="number"
                                                 size="small"
                                                 fullWidth
@@ -102,12 +104,12 @@ const BoundaryButton = ({ tags, boundaries, onChange }: BoundaryButtonProps) => 
                                                 onChange={(e) => handleFieldChange(tag.id, "min", e.target.value)}
                                             />
                                             <TextField
-                                                label="上界"
+                                                label={t("equipmentManagement.trend.boundary.max")}
                                                 type="number"
                                                 size="small"
                                                 fullWidth
                                                 error={invalid}
-                                                helperText={invalid ? "上界不可小於下界" : undefined}
+                                                helperText={invalid ? t("equipmentManagement.trend.boundary.invalid") : undefined}
                                                 value={boundary.max ?? ""}
                                                 onChange={(e) => handleFieldChange(tag.id, "max", e.target.value)}
                                             />
@@ -119,11 +121,11 @@ const BoundaryButton = ({ tags, boundaries, onChange }: BoundaryButtonProps) => 
                     )}
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleReset}>重設</Button>
+                    <Button onClick={handleReset}>{t("equipmentManagement.trend.boundary.reset")}</Button>
                     <Box sx={{ flex: 1 }} />
-                    <Button onClick={handleClose}>取消</Button>
+                    <Button onClick={handleClose}>{t("shared.cancel")}</Button>
                     <Button variant="contained" onClick={handleSave} disabled={hasInvalidBoundary}>
-                        儲存
+                        {t("shared.save")}
                     </Button>
                 </DialogActions>
             </Dialog>

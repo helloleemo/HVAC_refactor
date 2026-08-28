@@ -11,7 +11,7 @@ i18n
         supportedLngs: ["en-US", "zh-TW", "zh-CN", "th-TH", "ja-JP", "vi-VN"],
 
         // namespace
-        ns: ["sidebar"],
+        ns: ["sidebar", "basicSettings"],
         defaultNS: "sidebar",
 
         backend: {

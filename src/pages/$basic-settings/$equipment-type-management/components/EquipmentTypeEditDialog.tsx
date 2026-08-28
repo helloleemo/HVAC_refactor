@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Box,
     Button,
@@ -62,6 +63,7 @@ const EquipmentTypeEditDialog = ({
     onSubmit,
     submitting = false,
 }: EquipmentTypeEditDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const [form, setForm] = useState<EquipmentTypeFormState>(createEmptyForm());
     const [parameters, setParameters] = useState<EquipmentTypeParameterEditItem[]>([]);
     const [deletedParameterIds, setDeletedParameterIds] = useState<string[]>([]);
@@ -250,7 +252,7 @@ const EquipmentTypeEditDialog = ({
     return (
         <Dialog open={dialogOpen} onClose={handleClose} maxWidth="sm" fullWidth>
             <DialogTitle>
-                <TitleText title="編輯設備類型" />
+                <TitleText title={t("equipmentTypeManagement.editDialog.title")} />
             </DialogTitle>
             <DialogContent sx={{ pt: 2 }}>
                 <Box sx={{ display: "grid", gap: 2, mt: 1 }}>
@@ -264,21 +266,21 @@ const EquipmentTypeEditDialog = ({
                         <TranslationsEditor
                             value={form.translations}
                             onChange={(translations) => handleChange("translations", translations)}
-                            displayNameLabel="設備類型名稱"
-                            descriptionLabel="描述"
+                            displayNameLabel={t("equipmentTypeManagement.editDialog.name")}
+                            descriptionLabel={t("equipmentTypeManagement.editDialog.description")}
                         />
                     )}
 
                     <TextField
                         fullWidth
                         // required
-                        label="類型代碼"
+                        label={t("equipmentTypeManagement.editDialog.categoryCode")}
                         value={form.categoryCode}
                         onChange={(event) => handleChange("categoryCode", event.target.value)}
                     />
 
                     <Button variant="outlined" onClick={handleAddParameter} disabled={submitting || isFetchingDetail}>
-                        新增設備類型參數
+                        {t("equipmentTypeManagement.editDialog.addParameter")}
                     </Button>
 
                     {parameters.length > 0 ? (
@@ -300,11 +302,11 @@ const EquipmentTypeEditDialog = ({
                                         }}
                                     >
                                         <Box>
-                                            {en?.displayName || "(未命名參數)"}
+                                            {en?.displayName || t("equipmentTypeManagement.common.unnamedParameter")}
                                         </Box>
                                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                                             <Button size="small" onClick={() => handleOpenEditParameter(index)} disabled={submitting}>
-                                                編輯
+                                                {t("equipmentTypeManagement.common.edit")}
                                             </Button>
                                             <Button
                                                 size="small"
@@ -312,7 +314,7 @@ const EquipmentTypeEditDialog = ({
                                                 onClick={() => handleRequestDeleteParameter(index)}
                                                 disabled={submitting}
                                             >
-                                                刪除
+                                                {t("equipmentTypeManagement.common.delete")}
                                             </Button>
                                         </Box>
                                     </Box>
@@ -320,13 +322,13 @@ const EquipmentTypeEditDialog = ({
                             })}
                         </Box>
                     ) : (
-                        <Box sx={{ color: "text.secondary", fontSize: 14 }}>目前沒有設備類型參數</Box>
+                        <Box sx={{ color: "text.secondary", fontSize: 14 }}>{t("equipmentTypeManagement.common.noParameters")}</Box>
                     )}
                 </Box>
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleClose} disabled={submitting}>取消</Button>
-                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting}>儲存</Button>
+                <Button onClick={handleClose} disabled={submitting}>{t("equipmentTypeManagement.common.cancel")}</Button>
+                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting}>{t("equipmentTypeManagement.common.save")}</Button>
             </DialogActions>
 
             <EquipmentTypeParameterAddDialog
@@ -334,15 +336,15 @@ const EquipmentTypeEditDialog = ({
                 onClose={handleCloseParameterDialog}
                 onSubmit={handleSubmitParameter}
                 submitting={submitting}
-                title={editingParameterIndex === null ? "新增設備類型參數" : "編輯設備類型參數"}
-                submitText={editingParameterIndex === null ? "新增參數" : "儲存參數"}
+                title={editingParameterIndex === null ? t("equipmentTypeManagement.parameterDialog.addTitle") : t("equipmentTypeManagement.parameterDialog.editTitle")}
+                submitText={editingParameterIndex === null ? t("equipmentTypeManagement.parameterDialog.addSubmit") : t("equipmentTypeManagement.parameterDialog.editSubmit")}
                 initialValue={editingParameterIndex === null ? null : parameters[editingParameterIndex]}
             />
 
             <DeleteConfirmDialog
                 open={pendingDeleteParameterIndex !== null}
-                title="確認刪除參數"
-                description="這個參數刪除後將無法復原，確定要刪除嗎？"
+                title={t("equipmentTypeManagement.parameterDelete.title")}
+                description={t("equipmentTypeManagement.parameterDelete.description")}
                 itemName={pendingDeleteParameterIndex === null
                     ? undefined
                     : parameters[pendingDeleteParameterIndex]?.translations.find((item) => item.locale === "en-US")?.displayName

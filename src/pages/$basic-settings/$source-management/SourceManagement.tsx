@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import SectionLayout from "@/components/SectionLayout";
 import type { ConnectionConfigItem, OPCUAConnectionConfigAddRequest, APIConnectionConfigAddRequest, OPCUAConnectionConfigUpdateRequest, APIConnectionConfigUpdateRequest } from "@/api/types/connectionConfig"
 import SearchBar from "@/components/SearchBar";
@@ -16,6 +17,7 @@ import TitleText from "@/components/TitleText";
 import useDataGridPagination from "@/hooks/useDataGridPagination";
 
 const SourceManagement = () => {
+    const { t } = useTranslation("basicSettings");
     const [sources, setSources] = useState<ConnectionConfigItem[]>([])
     const [rowCount, setRowCount] = useState(0)
     const [searchValue, setSearchValue] = useState("")
@@ -150,7 +152,7 @@ const SourceManagement = () => {
             clearTarget("delete")
             await resetToFirstPageOrRefresh()
         } catch {
-            setDeleteError("刪除失敗，請稍後再試。")
+            setDeleteError(t("sourceManagement.deleteFailed"))
         } finally {
             setIsDeleting(false)
         }
@@ -171,12 +173,12 @@ const SourceManagement = () => {
                     mb: 2,
                 }}
             >
-                <TitleText title="來源管理" />
+                <TitleText title={t("sourceManagement.title")} />
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                     <SearchBar
                         value={searchValue}
                         onChange={handleSearchChange}
-                        placeholder="搜尋來源名稱"
+                        placeholder={t("sourceManagement.search")}
                         sx={{ width: 280 }}
                     />
 
@@ -184,7 +186,7 @@ const SourceManagement = () => {
                         variant="outlined"
                         onClick={handleOpenCreateDialog}
                     >
-                        + 新增
+                        + {t("sourceManagement.add")}
                     </Button>
                 </Box>
             </Box>
@@ -225,8 +227,8 @@ const SourceManagement = () => {
 
             <DeleteConfirmDialog
                 open={Boolean(open.delete)}
-                title="確認刪除"
-                description="這個操作無法復原，確定要刪除這筆資料嗎？"
+                title={t("sourceManagement.dialog.delete.title")}
+                description={t("sourceManagement.dialog.delete.description")}
                 itemName={target.delete?.configName}
                 errorMessage={deleteError}
                 onCancel={handleCloseDeleteDialog}

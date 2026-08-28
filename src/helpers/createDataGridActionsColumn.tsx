@@ -5,7 +5,9 @@ import { N30x30OptionsDelete, N30x30OptionsEdit, N30x30OptionsEyesopen } from "@
 type CreateDataGridActionsColumnOptions<Row extends GridValidRowModel> = {
     field?: string;
     headerName?: string;
+    headerNameKey?: string;
     width?: number;
+    t?: (key: string) => string;
     onView?: (row: Row) => void;
     onEdit?: (row: Row) => void;
     onDelete?: (row: Row) => void;
@@ -13,64 +15,69 @@ type CreateDataGridActionsColumnOptions<Row extends GridValidRowModel> = {
 
 const createDataGridActionsColumn = <Row extends GridValidRowModel>({
     field = "actions",
-    headerName = "操作",
+    headerName,
+    headerNameKey = "shared.actions",
     width = 190,
+    t,
     onView,
     onEdit,
     onDelete,
-}: CreateDataGridActionsColumnOptions<Row>): GridColDef<Row> => ({
-    field,
-    headerName,
-    width,
-    sortable: false,
-    filterable: false,
-    align: "center",
-    headerAlign: "center",
-    renderCell: ({ row }) => {
-        const handleActionClick = (
-            event: React.MouseEvent<HTMLButtonElement>,
-            callback: ((row: Row) => void) | undefined,
-        ) => {
-            callback?.(row);
-        };
+}: CreateDataGridActionsColumnOptions<Row>): GridColDef<Row> => {
+    const resolvedHeaderName = headerName ?? (t ? t(headerNameKey) : "Actions");
 
-        return (
-            <Box
-                sx={{
-                    display: "flex",
-                    height: "100%",
-                    width: "100%",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 0.5,
-                }}
-            >
-                <IconButton
-                    onClick={(event) => handleActionClick(event, onView)}
-                    size="small"
-                    sx={{ p: 0.5 }}
+    return ({
+        field,
+        headerName: resolvedHeaderName,
+        width,
+        sortable: false,
+        filterable: false,
+        align: "center",
+        headerAlign: "center",
+        renderCell: ({ row }) => {
+            const handleActionClick = (
+                callback: ((row: Row) => void) | undefined,
+            ) => {
+                callback?.(row);
+            };
+
+            return (
+                <Box
+                    sx={{
+                        display: "flex",
+                        height: "100%",
+                        width: "100%",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 0.5,
+                    }}
                 >
-                    <N30x30OptionsEyesopen accentColor="text.primary" />
-                </IconButton>
-                <IconButton
-                    onClick={(event) => handleActionClick(event, onEdit)}
-                    size="small"
-                    sx={{ p: 0.5 }}
-                >
-                    <N30x30OptionsEdit
-                        accentColor="primary.main"
-                    />
-                </IconButton>
-                <IconButton
-                    onClick={(event) => handleActionClick(event, onDelete)}
-                    size="small"
-                    sx={{ p: 0.5 }}
-                >
-                    <N30x30OptionsDelete accentColor="error.main" />
-                </IconButton>
-            </Box>
-        );
-    },
-});
+                    <IconButton
+                        onClick={() => handleActionClick(onView)}
+                        size="small"
+                        sx={{ p: 0.5 }}
+                    >
+                        <N30x30OptionsEyesopen accentColor="text.primary" />
+                    </IconButton>
+                    <IconButton
+                        onClick={() => handleActionClick(onEdit)}
+                        size="small"
+                        sx={{ p: 0.5 }}
+                    >
+                        <N30x30OptionsEdit
+                            accentColor="primary.main"
+                        />
+                    </IconButton>
+                    <IconButton
+                        onClick={() => handleActionClick(onDelete)}
+                        size="small"
+                        sx={{ p: 0.5 }}
+                    >
+                        <N30x30OptionsDelete accentColor="error.main" />
+                    </IconButton>
+                </Box>
+            );
+        },
+    });
+};
 
 export default createDataGridActionsColumn;

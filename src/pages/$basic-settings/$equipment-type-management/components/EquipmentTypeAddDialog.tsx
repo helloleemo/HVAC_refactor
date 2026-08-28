@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Box,
     Button,
@@ -50,6 +51,7 @@ const EquipmentTypeAddDialog = ({
     onSubmit,
     submitting = false,
 }: EquipmentTypeAddDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const [form, setForm] = useState<EquipmentTypeFormState>(createEmptyForm());
     const [parameters, setParameters] = useState<EquipmentTypeParameterDraft[]>([]);
     const { open, openDialog, closeDialog } = useOpenDialog({
@@ -112,26 +114,26 @@ const EquipmentTypeAddDialog = ({
     return (
         <Dialog open={dialogOpen} onClose={handleClose} maxWidth="sm" fullWidth>
             <DialogTitle>
-                <TitleText title="新增設備類型" />
+                <TitleText title={t("equipmentTypeManagement.addDialog.title")} />
             </DialogTitle>
             <DialogContent sx={{ pt: 2 }}>
                 <Box sx={{ display: "grid", gap: 2, mt: 1 }}>
                     <TranslationsEditor
                         value={form.translations}
                         onChange={(translations) => handleChange("translations", translations)}
-                        displayNameLabel="設備類型名稱"
-                        descriptionLabel="描述"
+                        displayNameLabel={t("equipmentTypeManagement.addDialog.name")}
+                        descriptionLabel={t("equipmentTypeManagement.addDialog.description")}
                     />
 
                     <TextField
                         fullWidth
                         // required
-                        label="類型代碼"
+                        label={t("equipmentTypeManagement.addDialog.categoryCode")}
                         value={form.categoryCode}
                         onChange={(event) => handleChange("categoryCode", event.target.value)}
                     />
                     <Button variant="outlined" onClick={handleAddParameter} disabled={submitting}>
-                        新增設備類型參數
+                        {t("equipmentTypeManagement.addDialog.addParameter")}
                     </Button>
 
                     {parameters.length > 0 && (
@@ -153,7 +155,7 @@ const EquipmentTypeAddDialog = ({
                                         }}
                                     >
                                         <Box>
-                                            {en?.displayName || "(未命名參數)"}
+                                            {en?.displayName || t("equipmentTypeManagement.common.unnamedParameter")}
                                         </Box>
                                         <Button
                                             size="small"
@@ -161,7 +163,7 @@ const EquipmentTypeAddDialog = ({
                                             onClick={() => handleRemoveParameter(index)}
                                             disabled={submitting}
                                         >
-                                            移除
+                                            {t("equipmentTypeManagement.common.remove")}
                                         </Button>
                                     </Box>
                                 );
@@ -171,8 +173,8 @@ const EquipmentTypeAddDialog = ({
                 </Box>
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleClose} disabled={submitting}>取消</Button>
-                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting}>新增</Button>
+                <Button onClick={handleClose} disabled={submitting}>{t("equipmentTypeManagement.common.cancel")}</Button>
+                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting}>{t("equipmentTypeManagement.common.add")}</Button>
             </DialogActions>
 
             <EquipmentTypeParameterAddDialog

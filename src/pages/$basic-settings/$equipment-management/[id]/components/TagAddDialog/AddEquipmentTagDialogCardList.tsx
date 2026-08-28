@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import { TranslationsEditor } from "@/components";
 import type { ParameterCard } from "./addEquipmentTagDialog.types";
+import { useTranslation } from "react-i18next";
 
 interface AddEquipmentTagDialogCardListProps {
     equipmentCategoryId?: string;
@@ -39,6 +40,7 @@ const AddEquipmentTagDialogCardList = ({
     canSubmitCard,
     onSubmitCard,
 }: AddEquipmentTagDialogCardListProps) => {
+    const { t } = useTranslation("basicSettings");
     return (
         <>
             <Box sx={{ display: "flex", gap: 1.25, mb: 2 }}>
@@ -47,16 +49,16 @@ const AddEquipmentTagDialogCardList = ({
                     onClick={onOpenTemplateDialog}
                     disabled={isLoadingTemplateParameters || !equipmentCategoryId}
                 >
-                    從模板新增
+                    {t("equipmentManagement.tagDialog.cardList.addFromTemplate")}
                 </Button>
                 <Button variant="outlined" onClick={onAddCustomCard}>
-                    新增自定義參數
+                    {t("equipmentManagement.tagDialog.cardList.addCustomParameter")}
                 </Button>
             </Box>
 
             {!equipmentCategoryId ? (
                 <Alert severity="warning" sx={{ mb: 2 }}>
-                    目前設備缺少類型資訊，暫時無法讀取模板。
+                    {t("equipmentManagement.tagDialog.cardList.missingCategory")}
                 </Alert>
             ) : null}
 
@@ -68,7 +70,7 @@ const AddEquipmentTagDialogCardList = ({
 
             {cards.length === 0 ? (
                 <Typography variant="body2" color="text.secondary">
-                    先選擇「從模板新增」或「新增自定義參數」，系統會建立卡片。完成卡片後再點擊「設定參數值」設定來源點位或自定義點位。
+                    {t("equipmentManagement.tagDialog.cardList.emptyHint")}
                 </Typography>
             ) : (
                 <Stack spacing={1.5}>
@@ -91,7 +93,9 @@ const AddEquipmentTagDialogCardList = ({
                             >
                                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
                                     <Typography variant="subtitle2">
-                                        {card.sourceType === "template" ? "模板參數" : "自定義參數"}
+                                        {card.sourceType === "template"
+                                            ? t("equipmentManagement.tagDialog.cardList.templateParameter")
+                                            : t("equipmentManagement.tagDialog.cardList.customParameter")}
                                     </Typography>
                                     <Button
                                         color="error"
@@ -101,7 +105,7 @@ const AddEquipmentTagDialogCardList = ({
                                             display: card.saved ? "none" : "inline-flex"
                                         }}
                                     >
-                                        移除此卡片
+                                        {t("equipmentManagement.tagDialog.cardList.removeCard")}
                                     </Button>
                                 </Box>
 
@@ -119,8 +123,8 @@ const AddEquipmentTagDialogCardList = ({
                                     <TranslationsEditor
                                         value={card.translations}
                                         onChange={(translations) => onChangeCardField(card.id, { translations })}
-                                        displayNameLabel="點位名稱"
-                                        hintText="至少填寫英文名稱，其它語系可選填。"
+                                        displayNameLabel={t("equipmentManagement.tagDialog.cardList.tagName")}
+                                        hintText={t("equipmentManagement.tagDialog.cardList.translationHint")}
                                         showDescription={false}
                                         disabled={card.saved}
                                     />
@@ -128,7 +132,7 @@ const AddEquipmentTagDialogCardList = ({
                                         <TextField
                                             select
                                             fullWidth
-                                            label="單位"
+                                            label={t("equipmentManagement.tagDialog.cardList.unit")}
                                             value={card.unit}
                                             onChange={(event) => onChangeCardField(card.id, { unit: event.target.value })}
                                             disabled={card.saved}
@@ -140,14 +144,15 @@ const AddEquipmentTagDialogCardList = ({
                                     ) : (
                                         <TextField
                                             fullWidth
-                                            label="單位"
+                                            label={t("equipmentManagement.tagDialog.cardList.unit")}
                                             value={card.unit}
                                             onChange={(event) => onChangeCardField(card.id, { unit: event.target.value })}
                                         />
                                     )}
 
                                     <Typography variant="caption" color="text.secondary">
-                                        參數值: {hasSetting ? card.setting.previewValue || "-" : "尚未設定"}
+                                        {t("equipmentManagement.tagDialog.cardList.parameterValue")}:{" "}
+                                        {hasSetting ? card.setting.previewValue || "-" : t("equipmentManagement.tagDialog.cardList.notSet")}
                                     </Typography>
 
                                     <Box sx={{ display: "flex", gap: 1 }}>
@@ -155,14 +160,18 @@ const AddEquipmentTagDialogCardList = ({
                                             onClick={() => onOpenSettingDialog(card.id)}
                                             disabled={card.saved}
                                         >
-                                            設定參數值
+                                            {t("equipmentManagement.tagDialog.cardList.setParameter")}
                                         </Button>
                                         <Button
                                             variant="contained"
                                             onClick={() => onSubmitCard(card.id)}
                                             disabled={!canSubmitCard(card) || isSubmitting || card.saved}
                                         >
-                                            {isSubmitting ? "新增中..." : (card.saved ? "已新增" : "確認新增")}
+                                            {isSubmitting
+                                                ? t("equipmentManagement.tagDialog.cardList.creating")
+                                                : (card.saved
+                                                    ? t("equipmentManagement.tagDialog.cardList.created")
+                                                    : t("equipmentManagement.tagDialog.cardList.confirmCreate"))}
                                         </Button>
                                     </Box>
                                 </Stack>

@@ -9,6 +9,7 @@ import {
     Typography,
 } from "@mui/material";
 import type { TemplateParameter } from "./addEquipmentTagDialog.types";
+import { useTranslation } from "react-i18next";
 
 interface AddEquipmentTagDialogTemplatePickerProps {
     open: boolean;
@@ -29,9 +30,10 @@ const AddEquipmentTagDialogTemplatePicker = ({
     onSelectedTemplateIdChange,
     onSelectTemplate,
 }: AddEquipmentTagDialogTemplatePickerProps) => {
+    const { t } = useTranslation("basicSettings");
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-            <DialogTitle>從模板新增</DialogTitle>
+            <DialogTitle>{t("equipmentManagement.tagDialog.templatePicker.title")}</DialogTitle>
             <DialogContent sx={{ pt: 2, pb: 1 }}>
                 {isLoadingTemplateParameters ? (
                     <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
@@ -48,7 +50,7 @@ const AddEquipmentTagDialogTemplatePicker = ({
                         }}
                     >
                         <Typography variant="body2" color="text.secondary">
-                            沒有可用模板參數
+                            {t("equipmentManagement.tagDialog.templatePicker.noTemplates")}
                         </Typography>
                     </Box>
                 ) : (
@@ -92,7 +94,7 @@ const AddEquipmentTagDialogTemplatePicker = ({
                 )}
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose}>取消</Button>
+                <Button onClick={onClose}>{t("shared.cancel")}</Button>
             </DialogActions>
         </Dialog>
     );

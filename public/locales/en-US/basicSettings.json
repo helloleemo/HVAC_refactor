@@ -1,0 +1,537 @@
+{
+    "scanRateManagement": {
+        "title": "Scan Rate Management",
+        "datagrid": {
+            "columns": {
+                "no": "No.",
+                "taskName": "Name",
+                "cronExpression": {
+                    "title": "Frequency",
+                    "week": {
+                        "Monday": "Mon",
+                        "Tuesday": "Tue",
+                        "Wednesday": "Wed",
+                        "Thursday": "Thu",
+                        "Friday": "Fri",
+                        "Saturday": "Sat",
+                        "Sunday": "Sun"
+                    },
+                    "frequency": {
+                        "minutes": "Every {{minutes}} minutes",
+                        "hourly": "Every hour at {{hours}} minutes",
+                        "daily": "Every day at {{days}}",
+                        "weekly": "Every week on {{weeks}}:{{days}}",
+                        "monthly": "Every month on {{months}}:{{days}}"
+                    }
+                },
+                "status": {
+                    "title": "Status",
+                    "active": "Active",
+                    "inactive": "Inactive"
+                },
+                "createdAt": "Created At",
+                "updatedAt": "Updated At",
+                "actions": "Actions"
+            }
+        },
+        "dialog": {
+            "create": {
+                "title": "Add Scan Rate",
+                "sourceSettings": "Source Settings",
+                "loadingSourceSettings": "Loading Source Settings...",
+                "pleaseSelectASource": "Please select a source setting",
+                "taskName": "Name",
+                "cronExpressionSetting": "Set Scan Frequency",
+                "cronExpressionPreview": "Scan Frequency Preview"
+            },
+            "view": {
+                "id": "ID",
+                "sourceSettings": "Source Settings",
+                "taskName": "Name",
+                "cronExpression": "Scan Frequency",
+                "status": "Status",
+                "createdAt": "Created At",
+                "updatedAt": "Updated At"
+            },
+            "setScanRate": {
+                "title": "Set Scan Frequency",
+                "minutes": "Every few minutes",
+                "hourly": "Every hour",
+                "daily": "Every day",
+                "weekly": "Every week",
+                "monthly": "Every month",
+                "every": "Every",
+                "mon": "Mon",
+                "tue": "Tue",
+                "wed": "Wed",
+                "thu": "Thu",
+                "fri": "Fri",
+                "sat": "Sat",
+                "sun": "Sun",
+                "selectWeeklyDay": "Select Weekday",
+                "unit": {
+                    "minute": "minute",
+                    "hour": "hour",
+                    "day": "day",
+                    "week": "week",
+                    "month": "month"
+                },
+                "action": {
+                    "executeOnce": "Execute Once"
+                },
+                "executeEveryMinute": "{{minutes}} {{unit}}",
+                "pattern": {
+                    "minutes": "Every {{minutes}} minutes",
+                    "hourly": "At minute {{minute}} of every hour",
+                    "daily": "At {{hour}}:{{minute}} every day",
+                    "weekly": "On {{days}} at {{hour}}:{{minute}} every week",
+                    "monthly": "On day {{day}} at {{hour}}:{{minute}} every month"
+                }
+            }
+        }
+    },
+    "sourceManagement": {
+        "title": "Source Management",
+        "search": "Search by Source Name",
+        "add": "Add",
+        "deleteFailed": "Delete failed, please try again later.",
+        "table": {
+            "no": "No.",
+            "configName": "Source Name",
+            "sourceType": "Source Type",
+            "protocolType": "Protocol",
+            "status": "Status",
+            "createdAt": "Created At",
+            "updatedAt": "Updated At"
+        },
+        "dialog": {
+            "add": {
+                "title": "Add Source",
+                "next": "Next",
+                "previous": "Previous",
+                "submit": "Create",
+                "processing": "Processing...",
+                "emptyProtocol": "No configurable parameters for the current protocol type.",
+                "id": "ID",
+                "refId": "Ref Id",
+                "sourceName": "Source Name",
+                "sourceName_placeholder": "e.g., HVAC Configuration",
+                "example": "e.g., HVAC Configuration",
+                "sourceType": "Source Type",
+                "sourceType_placeholder": "e.g., VTScada",
+                "protocolType": "Protocol Type",
+                "protocolType_placeholder": "e.g., Modbus TCP",
+                "configParameters": "Configuration Parameters",
+                "configName": "Configuration Name",
+                "configName_placeholder": "e.g., HVAC Configuration",
+                "status": "Status",
+                "configParams_placeholder": "e.g., JSON Format",
+                "APIName": "API Name",
+                "APIBaseUrl": "API Base URL",
+                "apiName": "API Name",
+                "apiName_placeholder": "e.g., HVAC API",
+                "apiBaseUrl": "API Base URL",
+                "apiBaseUrl_placeholder": "https://api.example.com",
+                "apiTimeoutSeconds": "Connection Timeout (seconds)",
+                "apiTimeoutSeconds_placeholder": "30",
+                "apiUsername": "Account",
+                "apiUsername_placeholder": "Optional",
+                "apiPassword": "Password",
+                "apiPassword_placeholder": "Optional",
+                "apiDescription": "Description",
+                "apiDescription_placeholder": "Optional",
+                "opcUaEndpointUrl": "OPC UA Endpoint",
+                "opcUaEndpointUrl_placeholder": "opc.tcp://host:4840",
+                "opcUaUsername": "Username",
+                "opcUaUsername_placeholder": "Optional",
+                "opcUaPassword": "Password",
+                "opcUaPassword_placeholder": "Optional",
+                "opcUaSecurityPolicy": "Security Policy",
+                "opcUaSecurityPolicy_placeholder": "e.g., 0",
+                "opcUaApplicationName": "Application Name",
+                "opcUaApplicationName_placeholder": "e.g., EnergyAI OPC UA Client",
+                "opcUaSessionTimeoutMs": "Session Timeout (ms)",
+                "opcUaSessionTimeoutMs_placeholder": "60000",
+                "opcUaOperationTimeoutMs": "Operation Timeout (ms)",
+                "opcUaOperationTimeoutMs_placeholder": "30000",
+                "opcUaAutoAcceptUntrusted": "Automatically Accept Untrusted Certificates",
+                "opcUaAutoAcceptUntrusted_placeholder": "Yes/No",
+                "opcUaDescription": "Description",
+                "opcUaDescription_placeholder": "Optional",
+                "connectionTimeout": "Connection Timeout (seconds)",
+                "account": "Account",
+                "password": "Password",
+                "description": "Description",
+                "optional": "Optional",
+                "createdAt": "Created At",
+                "updatedAt": "Updated At",
+                "scheduleTask": "Schedule Task"
+            },
+            "edit": {
+                "title": "Edit Source",
+                "next": "Next",
+                "previous": "Previous",
+                "submit": "Save",
+                "processing": "Processing...",
+                "emptyProtocol": "No editable parameters for the current protocol type."
+            },
+            "view": {
+                "title": "Source Details",
+                "loading": "Loading...",
+                "close": "Close",
+                "scanRate": "Scan Rate",
+                "status": "Status",
+                "unnamedTask": "Unnamed Task",
+                "yes": "Yes",
+                "no": "No"
+            },
+            "delete": {
+                "title": "Confirm Deletion",
+                "description": "This action cannot be undone. Are you sure you want to delete this item?"
+            },
+            "form": {
+                "step0": "Step 1",
+                "step1": "Step 2"
+            }
+        }
+    },
+    "equipmentTypeManagement": {
+        "title": "Equipment Type Management",
+        "search": "Search equipment type name",
+        "add": "Add",
+        "table": {
+            "no": "No.",
+            "name": "Equipment Type Name",
+            "categoryCode": "Type Code",
+            "description": "Description",
+            "actions": "Actions"
+        },
+        "common": {
+            "add": "Add",
+            "save": "Save",
+            "cancel": "Cancel",
+            "edit": "Edit",
+            "delete": "Delete",
+            "close": "Close",
+            "unnamedParameter": "(Unnamed parameter)",
+            "noParameters": "There are currently no equipment type parameters"
+        },
+        "addDialog": {
+            "title": "Add Equipment Type",
+            "name": "Equipment Type Name",
+            "description": "Description",
+            "categoryCode": "Type Code",
+            "addParameter": "Add Equipment Type Parameter"
+        },
+        "editDialog": {
+            "title": "Edit Equipment Type",
+            "name": "Equipment Type Name",
+            "description": "Description",
+            "categoryCode": "Type Code",
+            "addParameter": "Add Equipment Type Parameter"
+        },
+        "viewDialog": {
+            "title": "Equipment Type Details",
+            "loadFailed": "Failed to load equipment type details",
+            "parameterSection": "Equipment Type Parameters",
+            "parameterTypeLabel": "Type",
+            "parameterUnitLabel": "Unit",
+            "parameterDescriptionLabel": "Description",
+            "noParameters": "There are currently no equipment type parameters",
+            "fields": {
+                "id": "ID",
+                "categoryCode": "Type Code",
+                "name": "Equipment Type Name",
+                "description": "Description",
+                "status": "Status",
+                "metadata": "Metadata",
+                "createdAt": "Created At",
+                "updatedAt": "Updated At"
+            }
+        },
+        "parameterDialog": {
+            "addTitle": "Add Equipment Type Parameter",
+            "editTitle": "Edit Equipment Type Parameter",
+            "addSubmit": "Add Parameter",
+            "editSubmit": "Save Parameter",
+            "name": "Parameter Name",
+            "description": "Description",
+            "type": "Parameter Type",
+            "unit": "Unit",
+            "unitPlaceholder": "e.g. kW, press Enter to add",
+            "paramTypes": {
+                "required": "Required Parameter",
+                "optional": "Optional Parameter",
+                "output": "Output Parameter"
+            }
+        },
+        "parameterDelete": {
+            "title": "Confirm Delete Parameter",
+            "description": "This parameter will be permanently deleted. Are you sure?"
+        }
+    },
+    "equipmentManagement": {
+        "title": "Equipment Management",
+        "search": "Search by Equipment Name",
+        "add": "Add",
+        "allCategory": "All",
+        "table": {
+            "no": "No.",
+            "equipmentCode": "Equipment Code",
+            "name": "Equipment Name",
+            "categoryName": "Equipment Type",
+            "description": "Description",
+            "status": "Status",
+            "createdAt": "Created At",
+            "updatedAt": "Updated At",
+            "actions": "Actions"
+        },
+        "dialog": {
+            "add": {
+                "title": "Add Equipment",
+                "name": "Equipment Name",
+                "description": "Description",
+                "translationHint": "At least the English name is required. Other locales are optional.",
+                "category": "Equipment Type",
+                "categoryLoading": "Loading equipment types...",
+                "categoryPlaceholder": "Please select an equipment type",
+                "equipmentCode": "Equipment Code",
+                "uploadImage": "Upload Image",
+                "uploadHint": "Supported formats: JPG, JPEG, PNG, WEBP. Maximum file size is 10MB.",
+                "uploadFailed": "Image upload failed, please try again later.",
+                "imageAlt": "Equipment image preview",
+                "cancel": "Cancel",
+                "submit": "Add"
+            },
+            "edit": {
+                "title": "Edit Equipment",
+                "name": "Equipment Name",
+                "description": "Description",
+                "equipmentCode": "Equipment Code",
+                "uploadImage": "Upload Image",
+                "uploadHint": "Supported formats: JPG, JPEG, PNG, WEBP. Maximum file size is 10MB.",
+                "uploadFailed": "Image upload failed, please try again later.",
+                "imageAlt": "Equipment image preview",
+                "cancel": "Cancel",
+                "submit": "Save"
+            },
+            "delete": {
+                "title": "Confirm Deletion",
+                "description": "This action cannot be undone. Are you sure you want to delete this equipment?"
+            }
+        },
+        "details": {
+            "backToList": "Back to List",
+            "imageAlt": "Equipment Image",
+            "noImage": "No image",
+            "loadFailed": "Failed to load equipment details",
+            "addTag": "Add Equipment Tag",
+            "noModelingData": "No modeling tag data yet",
+            "sections": {
+                "info": "Equipment Information",
+                "modeling": "Modeling Tag List",
+                "trend": "Trend Chart"
+            },
+            "fields": {
+                "id": "ID",
+                "equipmentCode": "Equipment Code",
+                "name": "Equipment Name",
+                "categoryName": "Equipment Type",
+                "description": "Description",
+                "status": "Status",
+                "createdAt": "Created At",
+                "updatedAt": "Updated At"
+            }
+        },
+        "tagTable": {
+            "no": "No.",
+            "name": "Tag Name",
+            "tagType": "Type",
+            "aiTraining": "AI Training",
+            "status": "Status",
+            "createdAt": "Created At",
+            "updatedAt": "Updated At",
+            "delete": {
+                "title": "Confirm Deletion",
+                "description": "This action cannot be undone. Are you sure you want to delete this tag?"
+            }
+        },
+        "trend": {
+            "quickRange": {
+                "hour": "Hour",
+                "day": "Day",
+                "week": "Week",
+                "month": "Month"
+            },
+            "startTime": "Start Time",
+            "endTime": "End Time",
+            "invalidRange": "End time must be later than start time",
+            "search": "Search",
+            "loadFailed": "Failed to load trend data",
+            "noData": "No trend data in this range. Adjust the range or verify tag data.",
+            "boundary": {
+                "button": "Boundary Settings",
+                "title": "Boundary Settings",
+                "min": "Min",
+                "max": "Max",
+                "invalid": "Max cannot be less than min",
+                "reset": "Reset"
+            }
+        },
+        "tagViewDialog": {
+            "title": "Tag Details",
+            "loadFailed": "Failed to load tag details",
+            "fields": {
+                "id": "ID",
+                "name": "Tag Name",
+                "tagType": "Type",
+                "unit": "Unit",
+                "aiTraining": "AI Training",
+                "status": "Status",
+                "tagPath": "Tag Path",
+                "formula": "Formula",
+                "source": "Source",
+                "schedule": "Schedule",
+                "createdAt": "Created At",
+                "updatedAt": "Updated At"
+            }
+        },
+        "tagDialog": {
+            "add": {
+                "title": "Add Equipment Tag"
+            },
+            "edit": {
+                "title": "Edit Tag"
+            },
+            "cardList": {
+                "addFromTemplate": "Add from Template",
+                "addCustomParameter": "Add Custom Parameter",
+                "missingCategory": "This equipment has no category info, so template parameters are unavailable.",
+                "emptyHint": "Choose \"Add from Template\" or \"Add Custom Parameter\" first to create cards. Then click \"Set Parameter Value\" to configure source tags or custom tags.",
+                "templateParameter": "Template Parameter",
+                "customParameter": "Custom Parameter",
+                "removeCard": "Remove Card",
+                "tagName": "Tag Name",
+                "translationHint": "At least the English name is required. Other locales are optional.",
+                "unit": "Unit",
+                "parameterValue": "Parameter Value",
+                "notSet": "Not set",
+                "setParameter": "Set Parameter Value",
+                "creating": "Creating...",
+                "created": "Added",
+                "confirmCreate": "Confirm Add"
+            },
+            "settingDialog": {
+                "title": "Set Parameter Value",
+                "sourceTab": "Source Tag",
+                "customTab": "Custom Tag",
+                "schedule": "Scan Rate",
+                "loading": "Loading...",
+                "noSchedules": "No scan rate available"
+            },
+            "sourceSetting": {
+                "source": "Source",
+                "noSourceHelper": "No source is available. Please create source settings first.",
+                "noSource": "No source available",
+                "tag": "Tag",
+                "loadingTags": "Loading tags...",
+                "noTag": "No available tags for this source",
+                "selectSourceFirst": "Please select a source first",
+                "instantValue": "Realtime Value",
+                "selectTagFirst": "Please select a tag first"
+            },
+            "customSetting": {
+                "availableTags": "Available Tags",
+                "noTags": "No tags available.",
+                "formulaSetting": "Formula Settings",
+                "formulaInput": "Formula Input",
+                "formulaPlaceholder": "e.g. LOG([Outdoor Temp]) + [Supply Temp]",
+                "clickTagPrefix": "Click",
+                "tagChip": "Tag",
+                "clickTagSuffix": "to input values for formula validation",
+                "inputValue": "Input Value",
+                "inputValuePlaceholder": "Please enter a value",
+                "clear": "Clear",
+                "validating": "Validating...",
+                "validateFormula": "Validate Formula"
+            },
+            "templatePicker": {
+                "title": "Add from Template",
+                "noTemplates": "No template parameters available"
+            },
+            "messages": {
+                "fetchSourcesOrSchedulesFailed": "Failed to load sources or scan rates. Please try again later.",
+                "fetchTemplateFailed": "Failed to load template parameters. Please try again later.",
+                "fetchSourceTagsFailed": "Failed to load source tags. Please check source connection settings.",
+                "fetchRealtimeFailed": "Failed to load realtime value. Please try again later.",
+                "fetchFormulaTagsFailed": "Failed to load tag list. Please try again later.",
+                "validateNeedScheduleAndTagAndFormula": "Please select a scan rate, at least one tag, and build a formula first.",
+                "validateNeedNumericValues": "Please make sure each tag has a realtime or manually entered numeric value before validation.",
+                "validateSuccess": "Formula validated successfully.",
+                "validateFailed": "Formula validation failed. Please verify the formula and tag values.",
+                "needSchedule": "Please select a scan rate first.",
+                "needSourceAndTag": "Please select source and tag first.",
+                "needValidatedFormula": "Please finish formula setup and pass validation before confirming.",
+                "needEnglishAndSetting": "Please complete localized name (at least English) and parameter settings first.",
+                "submitFailed": "Failed to add tag: {{message}}",
+                "addFormulaFailed": "Failed to add formula tag. Please check scan rate, formula, and tag data."
+            }
+        }
+    },
+    "TagManagement": {
+        "title": "Tag Management",
+        "search": "Search tag name",
+        "tabs": {
+            "all": "All",
+            "required": "Required",
+            "optional": "Optional",
+            "formula": "Formula",
+            "output": "Output"
+        },
+        "table": {
+            "no": "No.",
+            "displayName": "Tag Name",
+            "tagType": "Type",
+            "aiTraining": "AI Training",
+            "unit": "Unit",
+            "status": "Status",
+            "createdAt": "Created At",
+            "updatedAt": "Updated At",
+            "actions": "Actions"
+        },
+        "viewDialog": {
+            "title": "Tag Details",
+            "loadFailed": "Failed to load tag details",
+            "close": "Close",
+            "fields": {
+                "id": "ID",
+                "displayName": "Tag Name",
+                "tagType": "Type",
+                "unit": "Unit",
+                "aiTraining": "AI Training",
+                "status": "Status",
+                "tagPath": "Tag Path",
+                "formula": "Formula",
+                "connectionConfig": "Source",
+                "schedule": "Schedule",
+                "createdAt": "Created At",
+                "updatedAt": "Updated At"
+            }
+        }
+    },
+    "shared": {
+        "add": "Add",
+        "search": "Search by Name",
+        "cancel": "Cancel",
+        "save": "Save",
+        "confirm": "Confirm",
+        "delete": "Delete",
+        "close": "Close",
+        "statusEnabled": "Enabled",
+        "statusDisabled": "Disabled",
+        "statusUnknown": "Other",
+        "yes": "Yes",
+        "no": "No",
+        "actions": "Actions"
+    }
+}

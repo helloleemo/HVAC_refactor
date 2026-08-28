@@ -30,6 +30,10 @@ export const DEFAULT_CRON_DIALOG_STATE: CronDialogState = {
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
+type TranslationFn = (key: string, options?: Record<string, string | number>) => string;
+
+const defaultTranslate: TranslationFn = (key: string) => key;
+
 const parseIntInRange = (raw: string, min: number, max: number): number | null => {
     if (!/^\d+$/.test(raw)) return null;
     const parsed = Number(raw);
@@ -45,6 +49,22 @@ const weekDayLabelMap: Record<number, string> = {
     4: "週四",
     5: "週五",
     6: "週六",
+};
+
+const getWeekDayLabel = (day: number, t: TranslationFn): string => {
+    const labelKeyMap: Record<number, string> = {
+        0: "scanRateManagement.dialog.setScanRate.sun",
+        1: "scanRateManagement.dialog.setScanRate.mon",
+        2: "scanRateManagement.dialog.setScanRate.tue",
+        3: "scanRateManagement.dialog.setScanRate.wed",
+        4: "scanRateManagement.dialog.setScanRate.thu",
+        5: "scanRateManagement.dialog.setScanRate.fri",
+        6: "scanRateManagement.dialog.setScanRate.sat",
+    };
+
+    const key = labelKeyMap[day];
+    if (!key) return weekDayLabelMap[day] ?? String(day);
+    return t(key) || weekDayLabelMap[day] || String(day);
 };
 
 export const buildCronExpression = (state: CronDialogState): string => {
@@ -66,23 +86,41 @@ export const buildCronExpression = (state: CronDialogState): string => {
     }
 };
 
-export const cronDialogStateToHumanText = (state: CronDialogState): string => {
+export const cronDialogStateToHumanText = (
+    state: CronDialogState,
+    t: TranslationFn = defaultTranslate,
+): string => {
     switch (state.tab) {
         case "minutes":
-            return `每 ${state.minuteInterval} 分鐘執行`;
+            return t("scanRateManagement.dialog.setScanRate.pattern.minutes", {
+                minutes: state.minuteInterval,
+            });
         case "hourly":
-            return `每小時 ${pad(state.hourMinute)} 分執行`;
+            return t("scanRateManagement.dialog.setScanRate.pattern.hourly", {
+                minute: pad(state.hourMinute),
+            });
         case "daily":
-            return `每日 ${pad(state.dailyHour)}:${pad(state.dailyMinute)} 執行`;
+            return t("scanRateManagement.dialog.setScanRate.pattern.daily", {
+                hour: pad(state.dailyHour),
+                minute: pad(state.dailyMinute),
+            });
         case "weekly": {
             const dayLabels = [...state.weeklyDays]
                 .sort((a, b) => a - b)
-                .map((day) => weekDayLabelMap[day] ?? String(day));
+                .map((day) => getWeekDayLabel(day, t));
 
-            return `每週 ${dayLabels.join("、")} ${pad(state.weeklyHour)}:${pad(state.weeklyMinute)} 執行`;
+            return t("scanRateManagement.dialog.setScanRate.pattern.weekly", {
+                days: dayLabels.join("、"),
+                hour: pad(state.weeklyHour),
+                minute: pad(state.weeklyMinute),
+            });
         }
         case "monthly":
-            return `每月 ${state.monthlyDay} 日 ${pad(state.monthlyHour)}:${pad(state.monthlyMinute)} 執行`;
+            return t("scanRateManagement.dialog.setScanRate.pattern.monthly", {
+                day: state.monthlyDay,
+                hour: pad(state.monthlyHour),
+                minute: pad(state.monthlyMinute),
+            });
     }
 };
 
@@ -163,8 +201,11 @@ export const parseCronExpressionToDialogState = (cronExpression?: string): CronD
     return null;
 };
 
-export const cronExpressionToHumanText = (cronExpression?: string): string => {
+export const cronExpressionToHumanText = (
+    cronExpression?: string,
+    t: TranslationFn = defaultTranslate,
+): string => {
     const parsed = parseCronExpressionToDialogState(cronExpression);
     if (!parsed) return cronExpression?.trim() || "-";
-    return cronDialogStateToHumanText(parsed);
+    return cronDialogStateToHumanText(parsed, t);
 };

@@ -24,7 +24,7 @@ const sizeStyles = {
 const TitleText = ({
     title,
     size = "medium",
-    sx = {},
+    // sx = {},
 }: TitleTextProps) => {
     return (
         <Box sx={{

@@ -1,5 +1,4 @@
 import { API_ENDPOINTS, DELETE, GET, POST, PUT } from "@/api/base"
-import type { PaginationParams } from "@/api/base"
 import type { OPCUAConnectionConfigDetail, APIConnectionConfigDetail, ConnectionConfigItem, PaginationResponse, OPCUAConnectionConfigAddRequest, APIConnectionConfigAddRequest, OPCUAConnectionConfigUpdateRequest, APIConnectionConfigUpdateRequest } from "@/api/types"
 
 

@@ -7,6 +7,7 @@ import {
     Typography,
 } from "@mui/material";
 import type { ConnectionConfigItem } from "@/api/types/connectionConfig";
+import { useTranslation } from "react-i18next";
 
 interface TagEditDialogSourceSettingProps {
     isLoadingSources: boolean;
@@ -33,6 +34,7 @@ const TagEditDialogSourceSetting = ({
     isLoadingSettingValue,
     settingTagValue,
 }: TagEditDialogSourceSettingProps) => {
+    const { t } = useTranslation("basicSettings");
     return (
         <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, mt: 2 }}>
             <Stack spacing={2}>
@@ -44,15 +46,15 @@ const TagEditDialogSourceSetting = ({
                     <TextField
                         select
                         fullWidth
-                        label="來源"
+                        label={t("equipmentManagement.tagDialog.sourceSetting.source")}
                         value={settingSourceId}
                         onChange={(event) => onSourceChange(event.target.value)}
                         disabled={sourceOptions.length === 0}
-                        helperText={sourceOptions.length === 0 ? "沒有可用來源，請先建立來源設定。" : ""}
+                        helperText={sourceOptions.length === 0 ? t("equipmentManagement.tagDialog.sourceSetting.noSourceHelper") : ""}
                     >
                         {sourceOptions.length === 0 ? (
                             <MenuItem value="" disabled>
-                                沒有可用來源
+                                {t("equipmentManagement.tagDialog.sourceSetting.noSource")}
                             </MenuItem>
                         ) : (
                             sourceOptions.map((source) => (
@@ -67,21 +69,23 @@ const TagEditDialogSourceSetting = ({
                 <TextField
                     select
                     fullWidth
-                    label="點位"
+                    label={t("equipmentManagement.tagDialog.sourceSetting.tag")}
                     value={settingTagPath}
                     onChange={(event) => onTagPathChange(event.target.value)}
                     disabled={isLoadingSettingTags || settingTagOptions.length === 0}
                     helperText={
                         isLoadingSettingTags
-                            ? "讀取點位中..."
+                            ? t("equipmentManagement.tagDialog.sourceSetting.loadingTags")
                             : settingTagOptions.length === 0
-                                ? "目前來源沒有可用點位"
+                                ? t("equipmentManagement.tagDialog.sourceSetting.noTag")
                                 : ""
                     }
                 >
                     {settingTagOptions.length === 0 ? (
                         <MenuItem value="" disabled>
-                            {isLoadingSettingTags ? "讀取中..." : "請先選擇來源"}
+                            {isLoadingSettingTags
+                                ? t("equipmentManagement.tagDialog.settingDialog.loading")
+                                : t("equipmentManagement.tagDialog.sourceSetting.selectSourceFirst")}
                         </MenuItem>
                     ) : (
                         settingTagOptions.map((tag) => (
@@ -93,18 +97,18 @@ const TagEditDialogSourceSetting = ({
 
             <Box sx={{ p: 2, border: 1, borderColor: "divider", borderRadius: 1 }}>
                 <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                    即時值
+                    {t("equipmentManagement.tagDialog.sourceSetting.instantValue")}
                 </Typography>
                 {isLoadingSettingValue ? (
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                         <CircularProgress size={16} />
                         <Typography variant="body2" color="text.secondary">
-                            讀取中...
+                            {t("equipmentManagement.tagDialog.settingDialog.loading")}
                         </Typography>
                     </Box>
                 ) : (
                     <Typography variant="body1" sx={{ wordBreak: "break-all" }}>
-                        {settingTagPath ? settingTagValue || "-" : "請先選擇點位"}
+                        {settingTagPath ? settingTagValue || "-" : t("equipmentManagement.tagDialog.sourceSetting.selectTagFirst")}
                     </Typography>
                 )}
             </Box>

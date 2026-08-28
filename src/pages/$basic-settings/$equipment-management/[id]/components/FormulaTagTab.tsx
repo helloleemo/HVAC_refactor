@@ -15,6 +15,7 @@ import type { ScheduledTaskItem } from "@/api/types/scheduleTask";
 import { AiTrainingFlagNum, ConfigStatusNum, type TranslationResponse } from "@/api/types/shared";
 import type { TagAddRequest, TagItem } from "@/api/types/tag";
 import FORMULAS from "../helpers/formulas";
+import { useTranslation } from "react-i18next";
 
 interface FormulaTagTabProps {
     equipmentId: string;
@@ -42,6 +43,7 @@ const FormulaTagTab = ({
     onError,
     submitRef,
 }: FormulaTagTabProps) => {
+    const { t } = useTranslation("basicSettings");
     const [formulaTagOptions, setFormulaTagOptions] = useState<TagItem[]>([]);
     const [selectedFormulaTagIds, setSelectedFormulaTagIds] = useState<string[]>([]);
     const [formulaExpression, setFormulaExpression] = useState<string>("");
@@ -132,7 +134,7 @@ const FormulaTagTab = ({
             } catch (error) {
                 console.error("Failed to fetch tag list for formula builder", error);
                 setFormulaTagOptions([]);
-                setFormulaValidationText("取得點位列表失敗，請稍後再試。");
+                setFormulaValidationText(t("equipmentManagement.tagDialog.messages.fetchFormulaTagsFailed"));
             } finally {
                 setIsLoadingFormulaTags(false);
             }
@@ -280,7 +282,7 @@ const FormulaTagTab = ({
 
     const handleValidateFormula = async () => {
         if (!selectedScheduleTaskId || selectedFormulaTagIds.length === 0 || !formulaExpression.trim()) {
-            setFormulaValidationText("請先選擇掃描頻率、至少一個點位並建立公式。");
+            setFormulaValidationText(t("equipmentManagement.tagDialog.messages.validateNeedScheduleAndTagAndFormula"));
             setIsFormulaValidated(false);
             return;
         }
@@ -292,7 +294,7 @@ const FormulaTagTab = ({
             const resolvedValue = rawValue !== undefined && rawValue !== "" ? Number(rawValue) : formulaValuesByTagId[tagId];
 
             if (typeof resolvedValue !== "number" || Number.isNaN(resolvedValue)) {
-                setFormulaValidationText("請先確認每個點位都有即時值或自行輸入數字後再驗證公式。");
+                setFormulaValidationText(t("equipmentManagement.tagDialog.messages.validateNeedNumericValues"));
                 setIsFormulaValidated(false);
                 return;
             }
@@ -313,11 +315,11 @@ const FormulaTagTab = ({
             };
 
             await tagService.validateFormula(payload);
-            setFormulaValidationText("公式驗證成功。資料可正常計算。");
+            setFormulaValidationText(t("equipmentManagement.tagDialog.messages.validateSuccess"));
             setIsFormulaValidated(true);
         } catch (error) {
             console.error("Failed to validate formula", error);
-            setFormulaValidationText("公式驗證失敗，請確認公式與點位參數後再試。");
+            setFormulaValidationText(t("equipmentManagement.tagDialog.messages.validateFailed"));
             setIsFormulaValidated(false);
         } finally {
             setIsValidatingFormula(false);
@@ -326,7 +328,7 @@ const FormulaTagTab = ({
 
     const handleSubmitFormulaTag = async () => {
         if (!canSubmitFormulaTag) {
-            setFormulaValidationText("請先驗證公式後再新增公式點位。");
+            setFormulaValidationText(t("equipmentManagement.tagDialog.messages.needValidatedFormula"));
             return;
         }
 
@@ -364,7 +366,7 @@ const FormulaTagTab = ({
             onClose();
         } catch (error) {
             console.error("Failed to add formula tag", error);
-            onError?.("新增公式點位失敗，請確認掃描頻率、公式與點位資料後再試。");
+            onError?.(t("equipmentManagement.tagDialog.messages.addFormulaFailed"));
         }
     };
 
@@ -376,7 +378,7 @@ const FormulaTagTab = ({
                     <TextField
                         select
                         fullWidth
-                        label="掃描頻率"
+                        label={t("equipmentManagement.tagDialog.settingDialog.schedule")}
                         value={selectedScheduleTaskId}
                         onChange={(event) => onScheduleChange(event.target.value)}
                         disabled={scheduleOptions.length === 0}
@@ -384,7 +386,7 @@ const FormulaTagTab = ({
                     >
                         {scheduleOptions.length === 0 ? (
                             <MenuItem value="" disabled>
-                                沒有可用掃描頻率.....
+                                {t("equipmentManagement.tagDialog.settingDialog.noSchedules")}
                             </MenuItem>
                         ) : (
                             scheduleOptions.map((schedule) => (
@@ -396,7 +398,7 @@ const FormulaTagTab = ({
                     </TextField>
 
                     <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                        可用點位
+                        {t("equipmentManagement.tagDialog.customSetting.availableTags")}
                     </Typography>
 
                     {isLoadingFormulaTags ? (
@@ -407,7 +409,7 @@ const FormulaTagTab = ({
                         <Stack spacing={1} sx={{ maxHeight: 300, overflowY: "auto", p: 1 }}>
                             {formulaTagOptions.length === 0 ? (
                                 <Typography variant="body2" color="text.secondary">
-                                    目前沒有可用點位。
+                                    {t("equipmentManagement.tagDialog.customSetting.noTags")}
                                 </Typography>
                             ) : (
                                 formulaTagOptions.map((tag) => {
@@ -434,7 +436,7 @@ const FormulaTagTab = ({
 
                 <Box sx={{ p: 2, border: 1, borderColor: "divider", borderRadius: 1 }}>
                     <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                        公式設定
+                        {t("equipmentManagement.tagDialog.customSetting.formulaSetting")}
                     </Typography>
 
                     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2 }}>
@@ -455,7 +457,7 @@ const FormulaTagTab = ({
                         </Alert>
                     ) : null}
                     <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1 }}>
-                        公式輸入
+                        {t("equipmentManagement.tagDialog.customSetting.formulaInput")}
                     </Typography>
                     <Box sx={{ display: "flex", justifyContent: "center", gap: 2, mt: 2 }}>
 
@@ -466,7 +468,7 @@ const FormulaTagTab = ({
                             inputRef={inputRef}
                             value={formulaExpression}
                             onChange={handleFormulaInputChange}
-                            placeholder="例如：LOG([室外溫度]) + [出水溫度]"
+                            placeholder={t("equipmentManagement.tagDialog.customSetting.formulaPlaceholder")}
                             sx={{
                                 ".MuiInputBase-root": {
                                     p: 1.5,
@@ -482,7 +484,9 @@ const FormulaTagTab = ({
                             onClick={handleValidateFormula}
                             disabled={isValidatingFormula || selectedFormulaTagIds.length === 0 || !formulaExpression.trim()}
                         >
-                            {isValidatingFormula ? "驗證中..." : "驗證公式"}
+                            {isValidatingFormula
+                                ? t("equipmentManagement.tagDialog.customSetting.validating")
+                                : t("equipmentManagement.tagDialog.customSetting.validateFormula")}
                         </Button>
 
                     </Box>
@@ -545,10 +549,10 @@ const FormulaTagTab = ({
                                 }}
                                 label={
                                     typeof formulaValuesByTagId[editingTagId] === "number"
-                                        ? `即時值 ${formulaValuesByTagId[editingTagId]}`
-                                        : "輸入數值"
+                                        ? `${t("equipmentManagement.tagDialog.sourceSetting.instantValue")} ${formulaValuesByTagId[editingTagId]}`
+                                        : t("equipmentManagement.tagDialog.customSetting.inputValue")
                                 }
-                                placeholder="請輸入數值"
+                                placeholder={t("equipmentManagement.tagDialog.customSetting.inputValuePlaceholder")}
                             />
                         </Box>
                     ) : null}

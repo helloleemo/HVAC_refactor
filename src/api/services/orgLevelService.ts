@@ -1,5 +1,5 @@
 import { API_ENDPOINTS, DELETE, GET, POST, PUT } from "@/api/base"
-import type { PaginationParams } from "@/api/base"
+
 import type {
     OrgLevelAddRequest,
     OrgLevelDetail,
@@ -7,7 +7,6 @@ import type {
     OrgLevelUpdateRequest,
     OrgTypeItem,
 } from "@/api/types/orgLevel"
-import type { PaginationResponse } from "@/api/types"
 
 export const orgLevelService = {
     getList: async (query?: { parent_id?: string }) => {

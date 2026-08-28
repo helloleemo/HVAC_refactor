@@ -17,8 +17,9 @@ import {
     getCardEnDisplayName,
     normalizeFormulaForApi,
     parseCategoryParameters,
-} from "./addEquipmentTagDialog.utils";
-import type { ParameterCard, TemplateParameter, ValueMode } from "./addEquipmentTagDialog.types";
+} from "./TagAddDialog/addEquipmentTagDialog.utils";
+import type { ParameterCard, TemplateParameter, ValueMode } from "./TagAddDialog/addEquipmentTagDialog.types";
+import { useTranslation } from "react-i18next";
 
 interface UseAddEquipmentTagDialogStateArgs {
     dialogOpen: boolean;
@@ -35,6 +36,7 @@ export const useAddEquipmentTagDialogState = ({
     onClose,
     onRefresh,
 }: UseAddEquipmentTagDialogStateArgs) => {
+    const { t } = useTranslation("basicSettings");
     const [errorText, setErrorText] = useState<string>("");
 
     const [scheduleOptions, setScheduleOptions] = useState<ScheduledTaskItem[]>([]);
@@ -147,7 +149,7 @@ export const useAddEquipmentTagDialogState = ({
                 console.error("Failed to fetch sources or schedules", error);
                 setScheduleOptions([]);
                 setSourceOptions([]);
-                setErrorText("取得來源或掃描頻率失敗，請稍後再試。");
+                setErrorText(t("equipmentManagement.tagDialog.messages.fetchSourcesOrSchedulesFailed"));
             } finally {
                 setIsLoadingSources(false);
                 setIsLoadingSchedules(false);
@@ -167,7 +169,7 @@ export const useAddEquipmentTagDialogState = ({
             } catch (error) {
                 console.error("Failed to fetch equipment category parameters", error);
                 setTemplateParameters([]);
-                setErrorText("取得模板參數失敗，請稍後再試。");
+                setErrorText(t("equipmentManagement.tagDialog.messages.fetchTemplateFailed"));
             } finally {
                 setIsLoadingTemplateParameters(false);
             }
@@ -218,7 +220,7 @@ export const useAddEquipmentTagDialogState = ({
                 console.error("Failed to fetch source tags", error);
                 setSettingTagOptions([]);
                 setSettingTagPath("");
-                setSettingErrorText("讀取來源點位失敗，請確認來源連線設定。");
+                setSettingErrorText(t("equipmentManagement.tagDialog.messages.fetchSourceTagsFailed"));
             } finally {
                 setIsLoadingSettingTags(false);
             }
@@ -245,7 +247,7 @@ export const useAddEquipmentTagDialogState = ({
             } catch (error) {
                 console.error("Failed to fetch source tag value", error);
                 setSettingTagValue("-");
-                setSettingErrorText("讀取即時值失敗，請稍後再試。");
+                setSettingErrorText(t("equipmentManagement.tagDialog.messages.fetchRealtimeFailed"));
             } finally {
                 setIsLoadingSettingValue(false);
             }
@@ -487,7 +489,7 @@ export const useAddEquipmentTagDialogState = ({
 
     const handleValidateFormula = async () => {
         if (!settingScheduleTaskId || selectedFormulaTagIds.length === 0 || !settingFormula.trim()) {
-            setFormulaValidationText("請先選擇掃描頻率、至少一個點位並建立公式。");
+            setFormulaValidationText(t("equipmentManagement.tagDialog.messages.validateNeedScheduleAndTagAndFormula"));
             setIsFormulaValidated(false);
             return;
         }
@@ -497,7 +499,7 @@ export const useAddEquipmentTagDialogState = ({
             const rawValue = manualValuesByTagId[tagId];
             const resolvedValue = rawValue !== undefined && rawValue !== "" ? Number(rawValue) : formulaValuesByTagId[tagId];
             if (typeof resolvedValue !== "number" || Number.isNaN(resolvedValue)) {
-                setFormulaValidationText("請先確認每個點位都有即時值或自行輸入數字後再驗證公式。");
+                setFormulaValidationText(t("equipmentManagement.tagDialog.messages.validateNeedNumericValues"));
                 setIsFormulaValidated(false);
                 return;
             }
@@ -513,11 +515,11 @@ export const useAddEquipmentTagDialogState = ({
                     value: formulaValueMap[id],
                 })),
             });
-            setFormulaValidationText("公式驗證成功。資料可正常計算。");
+            setFormulaValidationText(t("equipmentManagement.tagDialog.messages.validateSuccess"));
             setIsFormulaValidated(true);
         } catch (error) {
             console.error("Failed to validate formula", error);
-            setFormulaValidationText("公式驗證失敗，請確認公式與點位參數後再試。");
+            setFormulaValidationText(t("equipmentManagement.tagDialog.messages.validateFailed"));
             setIsFormulaValidated(false);
         } finally {
             setIsValidatingFormula(false);
@@ -528,17 +530,17 @@ export const useAddEquipmentTagDialogState = ({
         if (!editingCardId) return;
 
         if (!settingScheduleTaskId) {
-            setSettingErrorText("請先選擇掃描頻率。");
+            setSettingErrorText(t("equipmentManagement.tagDialog.messages.needSchedule"));
             return;
         }
 
         if (settingMode === "source" && (!settingSourceId || !settingTagPath)) {
-            setSettingErrorText("請先選擇來源與點位。");
+            setSettingErrorText(t("equipmentManagement.tagDialog.messages.needSourceAndTag"));
             return;
         }
 
         if (settingMode === "custom" && (!settingFormula.trim() || selectedFormulaTagIds.length === 0 || !isFormulaValidated)) {
-            setSettingErrorText("請完成公式設定並驗證通過後再確認。");
+            setSettingErrorText(t("equipmentManagement.tagDialog.messages.needValidatedFormula"));
             return;
         }
 
@@ -593,7 +595,7 @@ export const useAddEquipmentTagDialogState = ({
         if (!card) return;
 
         if (!canSubmitCard(card)) {
-            setErrorText("請先完成多國語系名稱（至少英文）與參數值設定。");
+            setErrorText(t("equipmentManagement.tagDialog.messages.needEnglishAndSetting"));
             return;
         }
 
@@ -639,7 +641,9 @@ export const useAddEquipmentTagDialogState = ({
             )));
         } catch (error) {
             console.error("Failed to add equipment tag from card", error);
-            setErrorText(`新增點位失敗：${error instanceof Error ? error.message : String(error)}`);
+            setErrorText(t("equipmentManagement.tagDialog.messages.submitFailed", {
+                message: error instanceof Error ? error.message : String(error),
+            }));
         } finally {
             setSubmittingCardIds((prev) => ({ ...prev, [cardId]: false }));
         }

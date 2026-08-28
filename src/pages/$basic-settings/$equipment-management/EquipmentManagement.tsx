@@ -18,12 +18,14 @@ import useOpenDialog from "@/hooks/useOpenDialog";
 import type { GridSortModel } from "@mui/x-data-grid";
 import { useNavigate } from "react-router-dom";
 import PATHS from "@/routes/paths";
+import { useTranslation } from "react-i18next";
 
 type EquipmentListQuery = NonNullable<Parameters<typeof equipmentService.getList>[0]>;
 
 const ALL_CATEGORY_TAB = "all";
 
 const EquipmentManagement = () => {
+    const { t, i18n } = useTranslation("basicSettings");
     const navigate = useNavigate();
     const [equipments, setEquipments] = useState<EquipmentItem[]>([])
     const [equipmentCategories, setEquipmentCategories] = useState<EquipmentCategory[]>([])
@@ -57,13 +59,13 @@ const EquipmentManagement = () => {
 
     const equipmentCategoryTabs = useMemo(() => {
         return [
-            { value: ALL_CATEGORY_TAB, label: "全部" },
+            { value: ALL_CATEGORY_TAB, label: t("equipmentManagement.allCategory") },
             ...equipmentCategories.map((item) => ({
                 value: item.id,
                 label: item.displayName || item.categoryCode,
             })),
         ];
-    }, [equipmentCategories]);
+    }, [equipmentCategories, i18n.language, t]);
 
     const resetToFirstPageOrRefresh = async () => {
         if (paginationModel.page === 0) {
@@ -184,7 +186,7 @@ const EquipmentManagement = () => {
 
     useEffect(() => {
         void getCategories();
-    }, [])
+    }, [i18n.language])
 
     useEffect(() => {
         const timerId = window.setTimeout(() => {
@@ -201,7 +203,7 @@ const EquipmentManagement = () => {
         return () => {
             window.clearTimeout(timerId)
         }
-    }, [normalizedSearchValue, selectedCategoryQuery, paginationModel.page, paginationModel.pageSize, sortBy, isAscending])
+    }, [normalizedSearchValue, selectedCategoryQuery, paginationModel.page, paginationModel.pageSize, sortBy, isAscending, i18n.language])
 
     const handleSearchChange = (value: string) => {
         setSearchValue(value);
@@ -228,12 +230,12 @@ const EquipmentManagement = () => {
                     mb: 2,
                 }}
             >
-                <TitleText title="設備管理" />
+                <TitleText title={t("equipmentManagement.title")} />
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                     <SearchBar
                         value={searchValue}
                         onChange={handleSearchChange}
-                        placeholder="搜尋設備名稱"
+                        placeholder={t("equipmentManagement.search")}
                         sx={{ width: 280 }}
                     />
 
@@ -241,7 +243,7 @@ const EquipmentManagement = () => {
                         variant="outlined"
                         onClick={handleOpenCreateDialog}
                     >
-                        + 新增
+                        + {t("equipmentManagement.add")}
                     </Button>
                 </Box>
             </Box>
@@ -275,8 +277,8 @@ const EquipmentManagement = () => {
 
             <DeleteConfirmDialog
                 open={Boolean(open.delete)}
-                title="確認刪除"
-                description="這個操作無法復原，確定要刪除這個設備嗎？"
+                title={t("equipmentManagement.dialog.delete.title")}
+                description={t("equipmentManagement.dialog.delete.description")}
                 itemName={target.delete?.name}
                 isDeleting={isDeleting}
                 onCancel={handleCloseDeleteDialog}

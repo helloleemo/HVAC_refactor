@@ -10,6 +10,7 @@ import { tagService } from "@/api/services/tagService";
 import type { TagItem } from "@/api/types/equipment";
 import TagValueTrendChart, { type TagBoundary, type TagTrendSeries } from "./charts/TagValueTrendChart";
 import BoundaryButton from "./components/BoundaryButton";
+import { useTranslation } from "react-i18next";
 
 interface TrendChartProps {
     tags: TagItem[];
@@ -30,6 +31,7 @@ const getDefaultRange = () => {
 };
 
 const TrendChart = ({ tags }: TrendChartProps) => {
+    const { t } = useTranslation("basicSettings");
     const theme = useTheme();
     const defaultRange = useMemo(() => getDefaultRange(), []);
     const [startTimeInput, setStartTimeInput] = useState(defaultRange.startTimeInput);
@@ -142,7 +144,7 @@ const TrendChart = ({ tags }: TrendChartProps) => {
                 }}
             >
                 <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                    尚未有建模點位資料
+                    {t("equipmentManagement.details.noModelingData")}
                 </Typography>
             </Box>
         );
@@ -155,20 +157,20 @@ const TrendChart = ({ tags }: TrendChartProps) => {
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
                     <Stack direction="row" spacing={0.5}>
                         <Button variant="outlined" size="small" sx={{ minWidth: 0, px: 1.25 }} onClick={() => applyQuickRange("hour")}>
-                            時
+                            {t("equipmentManagement.trend.quickRange.hour")}
                         </Button>
                         <Button variant="outlined" size="small" sx={{ minWidth: 0, px: 1.25 }} onClick={() => applyQuickRange("day")}>
-                            日
+                            {t("equipmentManagement.trend.quickRange.day")}
                         </Button>
                         <Button variant="outlined" size="small" sx={{ minWidth: 0, px: 1.25 }} onClick={() => applyQuickRange("week")}>
-                            周
+                            {t("equipmentManagement.trend.quickRange.week")}
                         </Button>
                         <Button variant="outlined" size="small" sx={{ minWidth: 0, px: 1.25 }} onClick={() => applyQuickRange("month")}>
-                            月
+                            {t("equipmentManagement.trend.quickRange.month")}
                         </Button>
                     </Stack>
                     <TextField
-                        label="開始時間"
+                        label={t("equipmentManagement.trend.startTime")}
                         type="datetime-local"
                         size="small"
                         value={startTimeInput}
@@ -177,13 +179,13 @@ const TrendChart = ({ tags }: TrendChartProps) => {
                         slotProps={{ inputLabel: { shrink: true } }}
                     />
                     <TextField
-                        label="結束時間"
+                        label={t("equipmentManagement.trend.endTime")}
                         type="datetime-local"
                         size="small"
                         value={endTimeInput}
                         onChange={(e) => setEndTimeInput(e.target.value)}
                         error={isRangeInvalid}
-                        helperText={isRangeInvalid ? "結束時間需晚於開始時間" : undefined}
+                        helperText={isRangeInvalid ? t("equipmentManagement.trend.invalidRange") : undefined}
                         slotProps={{ inputLabel: { shrink: true } }}
                     />
                     <Button
@@ -192,7 +194,7 @@ const TrendChart = ({ tags }: TrendChartProps) => {
                         onClick={handleSearch}
                         disabled={isRangeInvalid || !startTimeInput || !endTimeInput}
                     >
-                        查詢
+                        {t("equipmentManagement.trend.search")}
                     </Button>
                 </Box>
             </Box>
@@ -213,11 +215,11 @@ const TrendChart = ({ tags }: TrendChartProps) => {
                     <CircularProgress size={28} />
                 ) : hasError ? (
                     <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                        無法取得趨勢圖資料
+                        {t("equipmentManagement.trend.loadFailed")}
                     </Typography>
                 ) : !hasData ? (
                     <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                        此區間無趨勢資料，請調整區間或確認點位是否有資料
+                        {t("equipmentManagement.trend.noData")}
                     </Typography>
                 ) : (
                     <TagValueTrendChart series={series} boundaries={boundaries} />

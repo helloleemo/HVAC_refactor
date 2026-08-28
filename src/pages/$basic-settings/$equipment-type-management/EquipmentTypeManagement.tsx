@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import SectionLayout from "@/components/SectionLayout";
 import TitleText from "@/components/TitleText";
 import SearchBar from "@/components/SearchBar";
@@ -22,6 +23,7 @@ import EquipmentTypeEditDialog, { type EquipmentTypeEditPayload } from "./compon
 import useDataGridPagination from "@/hooks/useDataGridPagination";
 
 const EquipmentTypeManagement = () => {
+    const { t, i18n } = useTranslation("basicSettings");
     const [equipmentTypes, setEquipmentTypes] = useState<EquipmentCategory[]>([])
     const [rowCount, setRowCount] = useState(0)
     const [searchValue, setSearchValue] = useState("")
@@ -58,7 +60,7 @@ const EquipmentTypeManagement = () => {
         return () => {
             window.clearTimeout(timerId)
         }
-    }, [normalizedSearchValue, paginationModel.page, paginationModel.pageSize])
+    }, [normalizedSearchValue, paginationModel.page, paginationModel.pageSize, i18n.language])
 
     const resetToFirstPageOrRefresh = async () => {
         if (paginationModel.page === 0) {
@@ -234,12 +236,12 @@ const EquipmentTypeManagement = () => {
                     mb: 2,
                 }}
             >
-                <TitleText title="設備類型管理" />
+                <TitleText title={t("equipmentTypeManagement.title")} />
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                     <SearchBar
                         value={searchValue}
                         onChange={handleSearchChange}
-                        placeholder="設備類型名稱"
+                        placeholder={t("equipmentTypeManagement.search")}
                         sx={{ width: 280 }}
                     />
 
@@ -247,7 +249,7 @@ const EquipmentTypeManagement = () => {
                         variant="outlined"
                         onClick={handleOpenCreateDialog}
                     >
-                        + 新增
+                        + {t("equipmentTypeManagement.add")}
                     </Button>
                 </Box>
             </Box>

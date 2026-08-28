@@ -10,11 +10,14 @@ import {
     Typography,
 } from "@mui/material";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { tagService } from "@/api/services/tagService";
 import type { TagDetail, TagItem } from "@/api/types/tag";
-import { aiTrainingFlagLabelMap, statusLabelMap, tagTypeLabelMap } from "@/api/types/shared";
+import { tagTypeLabelMap } from "@/api/types/shared";
 import TitleText from "@/components/TitleText";
 import formatDateTime from "@/helpers/formatDateTime";
+import { getStatusText } from "@/helpers/getStatusText";
+import { getYesOrNoText } from "@/helpers/getYesOrNoText";
 
 type TagViewDialogProps = {
     dialogOpen: boolean;
@@ -47,6 +50,7 @@ const formatFormulaForDisplay = (
 };
 
 const TagViewDialog = ({ dialogOpen, onClose, tag }: TagViewDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const [detail, setDetail] = useState<TagDetail | null>(null);
     const [isFetching, setIsFetching] = useState(false);
 
@@ -85,7 +89,7 @@ const TagViewDialog = ({ dialogOpen, onClose, tag }: TagViewDialogProps) => {
     return (
         <Dialog open={dialogOpen} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle>
-                <TitleText title="點位詳情" />
+                <TitleText title={t("TagManagement.viewDialog.title")} />
             </DialogTitle>
             <DialogContent sx={{ pt: 1 }}>
                 {isFetching ? (
@@ -99,38 +103,38 @@ const TagViewDialog = ({ dialogOpen, onClose, tag }: TagViewDialogProps) => {
                     </Box>
                 ) : detail ? (
                     <>
-                        <Row label="ID" value={detail.id} />
+                        <Row label={t("TagManagement.viewDialog.fields.id")} value={detail.id} />
                         <Divider />
-                        <Row label="點位名稱" value={detail.displayName} />
+                        <Row label={t("TagManagement.viewDialog.fields.displayName")} value={detail.displayName} />
                         <Divider />
-                        <Row label="類型" value={tagTypeLabelMap[detail.tagType] ?? String(detail.tagType)} />
+                        <Row label={t("TagManagement.viewDialog.fields.tagType")} value={tagTypeLabelMap[detail.tagType] ?? String(detail.tagType)} />
                         <Divider />
-                        <Row label="單位" value={detail.unit} />
+                        <Row label={t("TagManagement.viewDialog.fields.unit")} value={detail.unit} />
                         <Divider />
-                        <Row label="AI 訓練" value={aiTrainingFlagLabelMap[detail.aiTraining] ?? String(detail.aiTraining)} />
+                        <Row label={t("TagManagement.viewDialog.fields.aiTraining")} value={getYesOrNoText(detail.aiTraining, t)} />
                         <Divider />
-                        <Row label="狀態" value={statusLabelMap[detail.status] ?? String(detail.status)} />
+                        <Row label={t("TagManagement.viewDialog.fields.status")} value={t(getStatusText(detail.status, t))} />
                         <Divider />
-                        <Row label="點位路徑" value={detail.tagPath} />
+                        <Row label={t("TagManagement.viewDialog.fields.tagPath")} value={detail.tagPath} />
                         <Divider />
-                        <Row label="公式" value={formatFormulaForDisplay(detail.formula, detail.formulaTagLookup)} />
+                        <Row label={t("TagManagement.viewDialog.fields.formula")} value={formatFormulaForDisplay(detail.formula, detail.formulaTagLookup)} />
                         <Divider />
-                        <Row label="資料來源" value={detail.connectionConfig?.configName} />
+                        <Row label={t("TagManagement.viewDialog.fields.connectionConfig")} value={detail.connectionConfig?.configName} />
                         <Divider />
-                        <Row label="排程" value={detail.scheduledTask?.taskName} />
+                        <Row label={t("TagManagement.viewDialog.fields.schedule")} value={detail.scheduledTask?.taskName} />
                         <Divider />
-                        <Row label="建立時間" value={formatDateTime(detail.createdAt)} />
+                        <Row label={t("TagManagement.viewDialog.fields.createdAt")} value={formatDateTime(detail.createdAt)} />
                         <Divider />
-                        <Row label="更新時間" value={formatDateTime(detail.updatedAt)} />
+                        <Row label={t("TagManagement.viewDialog.fields.updatedAt")} value={formatDateTime(detail.updatedAt)} />
                     </>
                 ) : (
                     <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                        無法取得點位詳細資料
+                        {t("TagManagement.viewDialog.loadFailed")}
                     </Typography>
                 )}
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose}>關閉</Button>
+                <Button onClick={onClose}>{t("TagManagement.viewDialog.close")}</Button>
             </DialogActions>
         </Dialog>
     );

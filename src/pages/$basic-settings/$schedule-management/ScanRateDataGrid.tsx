@@ -1,11 +1,13 @@
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import type { ScheduledTaskItem } from "@/api/types/scheduleTask";
-import { statusLabelMap } from "@/api/types/shared";
+// import { statusLabelMap } from "@/api/types/shared";
 import formatDateTime from "@/helpers/formatDateTime";
 import createDataGridActionsColumn from "@/helpers/createDataGridActionsColumn";
 import { cronExpressionToHumanText } from "./utils/cronExpression";
 import useDataGridPagination from "@/hooks/useDataGridPagination";
+import { getStatusText } from "@/helpers/getStatusText";
 
 type ScanRateDataGridProps = {
     rows?: ScheduledTaskItem[];
@@ -22,6 +24,7 @@ const ScanRateDataGrid = ({
     onEdit,
     onDelete,
 }: ScanRateDataGridProps) => {
+    const { t } = useTranslation("basicSettings");
     const { paginationModel, setPaginationModel, pageSizeOptions } = useDataGridPagination();
 
     const handleViewClick = (row: ScheduledTaskItem) => {
@@ -38,7 +41,7 @@ const ScanRateDataGrid = ({
 
     const columns: GridColDef<ScheduledTaskItem>[] = [
         {
-            field: "no", headerName: "序號", width: 90,
+            field: "no", headerName: t("scanRateManagement.datagrid.columns.no"), width: 90,
             sortable: false,
             filterable: false,
             renderCell: (params) => {
@@ -47,30 +50,30 @@ const ScanRateDataGrid = ({
                 return <span>{rowNo}</span>;
             }
         },
-        { field: "taskName", headerName: "名稱", minWidth: 220, flex: 1 },
+        { field: "taskName", headerName: t("scanRateManagement.datagrid.columns.taskName"), minWidth: 220, flex: 1 },
         {
             field: "cronExpression",
-            headerName: "頻率",
+            headerName: t("scanRateManagement.datagrid.columns.cronExpression.title"),
             minWidth: 180,
             flex: 1,
-            renderCell: ({ value }) => <span>{cronExpressionToHumanText(value)}</span>,
+            renderCell: ({ value }) => <span>{cronExpressionToHumanText(value, t)}</span>,
         },
         {
-            field: "status", headerName: "狀態", width: 120,
+            field: "status", headerName: t("scanRateManagement.datagrid.columns.status.title"), width: 120,
             renderCell: (params) => {
                 return (
                     <Box sx={{ display: "flex", height: "100%", alignItems: "center" }}>
-                        {statusLabelMap[params.row.status] ?? params.row.status}
+                        {t(getStatusText(params.row.status, t))}
                     </Box>
                 );
             },
         },
         {
-            field: "createdAt", headerName: "建立時間", minWidth: 180,
+            field: "createdAt", headerName: t("scanRateManagement.datagrid.columns.createdAt"), minWidth: 180,
             renderCell: ({ value }) => <span>{formatDateTime(value)}</span>,
         },
         {
-            field: "updatedAt", headerName: "更新時間", minWidth: 180,
+            field: "updatedAt", headerName: t("scanRateManagement.datagrid.columns.updatedAt"), minWidth: 180,
             renderCell: ({ value }) => <span>{formatDateTime(value)}</span>,
         },
         createDataGridActionsColumn<ScheduledTaskItem>({

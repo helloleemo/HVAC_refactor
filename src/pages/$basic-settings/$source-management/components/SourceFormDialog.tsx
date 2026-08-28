@@ -14,6 +14,7 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { editTypeConfig, type ProtocolFields } from "../helpers/protocolTypeConfig";
 import { steps, type SourceFormState } from "../helpers/sourceForm";
 
@@ -54,6 +55,7 @@ const SourceFormDialog = ({
     submitting = false,
     title,
 }: SourceFormDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const renderField = (field: ProtocolFields, required: boolean, disabled = false) => {
         const fieldKey = field.key as keyof SourceFormState;
         const fieldValue = form[fieldKey] ?? "";
@@ -62,7 +64,7 @@ const SourceFormDialog = ({
             return (
                 <TextField
                     key={field.key}
-                    label={field.label}
+                    label={t(`sourceManagement.dialog.add.${field.label}`)}
                     value={fieldValue}
                     onChange={(event) => onFieldChange(fieldKey, Number(event.target.value))}
                     fullWidth
@@ -83,8 +85,8 @@ const SourceFormDialog = ({
             return (
                 <TextField
                     key={field.key}
-                    label={field.label}
-                    placeholder={field.placeholder}
+                    label={t(`sourceManagement.dialog.add.${field.label}`)}
+                    placeholder={field.placeholder !== "" ? t(`sourceManagement.dialog.add.${field.placeholder}`) : undefined}
                     value={fieldValue}
                     onChange={(event) => onFieldChange(fieldKey, Number(event.target.value))}
                     fullWidth
@@ -98,8 +100,8 @@ const SourceFormDialog = ({
         return (
             <TextField
                 key={field.key}
-                label={field.label}
-                placeholder={field.placeholder}
+                label={t(`sourceManagement.dialog.add.${field.label}`)}
+                placeholder={t(`sourceManagement.dialog.add.${field.placeholder}`)}
                 value={String(fieldValue)}
                 onChange={(event) => onFieldChange(fieldKey, event.target.value)}
                 fullWidth
@@ -116,9 +118,9 @@ const SourceFormDialog = ({
             <DialogContent>
                 <Box sx={{ mb: 3 }}>
                     <Stepper activeStep={activeStep} alternativeLabel>
-                        {steps.map((label) => (
+                        {steps.map((label, index) => (
                             <Step key={label}>
-                                <StepLabel>{label}</StepLabel>
+                                <StepLabel>{t(`sourceManagement.dialog.form.step${index}`)}</StepLabel>
                             </Step>
                         ))}
                     </Stepper>
@@ -152,20 +154,20 @@ const SourceFormDialog = ({
 
             <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
                 <Button onClick={onClose} disabled={submitting}>
-                    取消
+                    {t("shared.cancel")}
                 </Button>
 
                 {activeStep === 0 ? (
                     <Button variant="contained" onClick={onNext} disabled={submitting}>
-                        下一步
+                        {t("sourceManagement.dialog.add.next")}
                     </Button>
                 ) : (
                     <>
                         <Button variant="text" onClick={onBack} disabled={submitting}>
-                            上一步
+                            {t("sourceManagement.dialog.add.previous")}
                         </Button>
                         <Button variant="contained" onClick={onSubmit} disabled={submitting}>
-                            {submitting ? "處理中..." : submitLabel}
+                            {submitting ? t("sourceManagement.dialog.add.processing") : submitLabel}
                         </Button>
                     </>
                 )}

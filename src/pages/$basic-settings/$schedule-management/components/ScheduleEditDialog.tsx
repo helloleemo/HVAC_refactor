@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Box,
     Button,
@@ -39,6 +40,7 @@ const ScheduleEditDialog = ({
     onSubmit,
     submitting = false,
 }: ScheduleEditDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const [form, setForm] = useState<ScheduleFormState>(createEmptyForm());
     const [isCronDialogOpen, setIsCronDialogOpen] = useState(false);
 
@@ -77,14 +79,14 @@ const ScheduleEditDialog = ({
     return (
         <Dialog open={dialogOpen} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle>
-                <TitleText title="編輯掃描頻率" />
+                <TitleText title={t("scanRateManagement.dialog.create.title")} />
             </DialogTitle>
             <DialogContent sx={{ pt: 2 }}>
                 <Box sx={{ display: "grid", gap: 2, mt: 1 }}>
                     <TextField
                         fullWidth
                         required
-                        label="任務名稱"
+                        label={t("scanRateManagement.dialog.create.taskName")}
                         value={form.taskName}
                         onChange={(event) => handleChange("taskName", event.target.value)}
                     />
@@ -94,20 +96,20 @@ const ScheduleEditDialog = ({
                         onClick={() => setIsCronDialogOpen(true)}
                         sx={{ justifyContent: "flex-start", textAlign: "left", py: 1.25 }}
                     >
-                        設定掃描頻率
+                        {t("scanRateManagement.dialog.create.cronExpressionSetting")}
                     </Button>
 
                     <Box sx={{ px: 1.5, py: 1, bgcolor: "semantic.borderSubtle", borderRadius: 1 }}>
-                        <Typography variant="caption" color="text.secondary">掃描頻率預覽</Typography>
+                        <Typography variant="caption" color="text.secondary">{t("scanRateManagement.dialog.create.cronExpressionPreview")}</Typography>
                         <Typography variant="body2" sx={{ mt: 0.5 }}>
-                            {cronExpressionToHumanText(form.cronExpression)}
+                            {cronExpressionToHumanText(form.cronExpression, t)}
                         </Typography>
                     </Box>
                 </Box>
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose} disabled={submitting}>取消</Button>
-                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting}>儲存</Button>
+                <Button onClick={onClose} disabled={submitting}>{t("shared.cancel")}</Button>
+                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting}>{t("shared.save")}</Button>
             </DialogActions>
 
             <CornGeneraterDialog

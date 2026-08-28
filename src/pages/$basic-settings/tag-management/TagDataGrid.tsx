@@ -1,10 +1,20 @@
-import { DataGrid, type GridColDef, type GridSortModel, type GridPaginationModel } from "@mui/x-data-grid";
+import { useMemo } from "react";
+import {
+    DataGrid,
+    type GridColDef,
+    type GridRenderCellParams,
+    type GridSortModel,
+    type GridPaginationModel,
+} from "@mui/x-data-grid";
+import { useTranslation } from "react-i18next";
 import Box from "@mui/material/Box";
 import type { TagItem } from "@/api/types/tag";
-import { aiTrainingFlagLabelMap, statusLabelMap } from "@/api/types/shared";
+// import { aiTrainingFlagLabelMap, statusLabelMap } from "@/api/types/shared";
 import formatDateTime from "@/helpers/formatDateTime";
 import IconButton from "@mui/material/IconButton";
 import N30x30OptionsEyesopen from "@/components/icons/generated/N30x30OptionsEyesopen";
+import { getStatusText } from "@/helpers/getStatusText";
+import { getYesOrNoText } from "@/helpers/getYesOrNoText";
 
 type TagDataGridProps = {
     rows?: TagItem[];
@@ -27,6 +37,7 @@ const TagDataGrid = ({
     onSortModelChange,
     onView,
 }: TagDataGridProps) => {
+    const { t } = useTranslation("basicSettings");
     const pageSizeOptions = [10, 20, 50];
 
     const handleViewClick = (row: TagItem) => {
@@ -41,72 +52,75 @@ const TagDataGrid = ({
     //     // TODO: implement delete flow
     // };
 
-    const columns: GridColDef<TagItem>[] = [
+    const columns: GridColDef<TagItem>[] = useMemo(() => [
         {
             field: "no",
-            headerName: "序號",
+            headerName: t("TagManagement.table.no"),
             width: 90,
             sortable: false,
             filterable: false,
-            renderCell: (params) => {
+            renderCell: (params: GridRenderCellParams<TagItem>) => {
                 const rowIndexInPage = params.api.getRowIndexRelativeToVisibleRows(params.row.id);
                 const rowNo = paginationModel.page * paginationModel.pageSize + rowIndexInPage + 1;
                 return <span>{rowNo}</span>;
             },
         },
         {
-            field: "displayName", headerName: "點位名稱", minWidth: 220, flex: 1,
+            field: "displayName",
+            headerName: t("TagManagement.table.displayName"),
+            minWidth: 220,
+            flex: 1,
             sortable: false,
-            renderCell: ({ value }) => <span>{value || "-"}</span>,
+            renderCell: ({ value }: GridRenderCellParams<TagItem, string | null | undefined>) => <span>{value || "-"}</span>,
         },
         {
             field: "aiTraining",
-            headerName: "AI 訓練",
+            headerName: t("TagManagement.table.aiTraining"),
             minWidth: 140,
             sortable: false,
-            renderCell: (params) => (
+            renderCell: (params: GridRenderCellParams<TagItem>) => (
                 <Box sx={{ display: "flex", height: "100%", alignItems: "center" }}>
-                    {aiTrainingFlagLabelMap[params.row.aiTraining] ?? params.row.aiTraining}
+                    {getYesOrNoText(params.row.aiTraining, t)}
                 </Box>
             ),
         },
         {
             field: "unit",
-            headerName: "單位",
+            headerName: t("TagManagement.table.unit"),
             minWidth: 120,
             sortable: false,
-            renderCell: ({ value }) => <span>{value || "-"}</span>,
+            renderCell: ({ value }: GridRenderCellParams<TagItem, string | null | undefined>) => <span>{value || "-"}</span>,
         },
         {
             field: "status",
-            headerName: "狀態",
+            headerName: t("TagManagement.table.status"),
             width: 120,
             sortable: false,
-            renderCell: (params) => (
+            renderCell: (params: GridRenderCellParams<TagItem>) => (
                 <Box sx={{ display: "flex", height: "100%", alignItems: "center" }}>
-                    {statusLabelMap[params.row.status] ?? params.row.status}
+                    {t(getStatusText(params.row.status, t))}
                 </Box>
             ),
         },
         {
             field: "createdAt",
-            headerName: "建立時間",
+            headerName: t("TagManagement.table.createdAt"),
             minWidth: 180,
-            renderCell: ({ value }) => <span>{formatDateTime(value)}</span>,
+            renderCell: ({ value }: GridRenderCellParams<TagItem, string | Date | null | undefined>) => <span>{formatDateTime(value)}</span>,
         },
         {
             field: "updatedAt",
-            headerName: "更新時間",
+            headerName: t("TagManagement.table.updatedAt"),
             minWidth: 180,
-            renderCell: ({ value }) => <span>{formatDateTime(value)}</span>,
+            renderCell: ({ value }: GridRenderCellParams<TagItem, string | Date | null | undefined>) => <span>{formatDateTime(value)}</span>,
         },
         {
             field: "actions",
-            headerName: "操作",
+            headerName: t("TagManagement.table.actions"),
             width: 144,
             sortable: false,
             filterable: false,
-            renderCell: (params) => (
+            renderCell: (params: GridRenderCellParams<TagItem>) => (
                 <Box
                     sx={{
                         display: "flex",
@@ -127,7 +141,7 @@ const TagDataGrid = ({
                 </Box>
             ),
         }
-    ];
+    ], [t, paginationModel.page, paginationModel.pageSize]);
 
     return (
         <Box sx={{ width: "100%", height: "100%", minHeight: 0, display: "flex", flexDirection: "column" }}>

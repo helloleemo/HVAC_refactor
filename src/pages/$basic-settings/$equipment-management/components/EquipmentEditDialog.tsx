@@ -18,6 +18,7 @@ import { ConfigStatusNum, type StatusTypes, type TranslationResponse } from "@/a
 import TitleText from "@/components/TitleText";
 import TranslationsEditor from "@/components/TranslationsEditor";
 import { compressImageFileToWebpBase64 } from "@/helpers/imageUpload";
+import { useTranslation } from "react-i18next";
 
 type EquipmentEditPayload = {
     equipmentCode: string;
@@ -93,6 +94,7 @@ const EquipmentEditDialog = ({
     onSubmit,
     submitting = false,
 }: EquipmentEditDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const [form, setForm] = useState<EquipmentFormState>(createEmptyForm());
     const [isFetchingDetail, setIsFetchingDetail] = useState(false);
     const [uploadError, setUploadError] = useState("");
@@ -176,7 +178,7 @@ const EquipmentEditDialog = ({
             }));
             setUploadError("");
         } catch (error) {
-            setUploadError(error instanceof Error ? error.message : "圖片上傳失敗，請稍後再試");
+            setUploadError(error instanceof Error ? error.message : t("equipmentManagement.dialog.edit.uploadFailed"));
         }
     };
 
@@ -201,7 +203,7 @@ const EquipmentEditDialog = ({
     return (
         <Dialog open={dialogOpen} onClose={handleClose} maxWidth="sm" fullWidth>
             <DialogTitle>
-                <TitleText title="編輯設備" />
+                <TitleText title={t("equipmentManagement.dialog.edit.title")} />
             </DialogTitle>
             <DialogContent sx={{ pt: 2 }}>
                 <Box sx={{ display: "grid", gap: 2, mt: 1 }}>
@@ -215,15 +217,15 @@ const EquipmentEditDialog = ({
                         <TranslationsEditor
                             value={form.translations}
                             onChange={(translations) => handleChange("translations", translations)}
-                            displayNameLabel="設備名稱"
-                            descriptionLabel="描述"
+                            displayNameLabel={t("equipmentManagement.dialog.edit.name")}
+                            descriptionLabel={t("equipmentManagement.dialog.edit.description")}
                         />
                     )}
 
                     <TextField
                         fullWidth
                         // required
-                        label="設備代碼"
+                        label={t("equipmentManagement.dialog.edit.equipmentCode")}
                         value={form.equipmentCode}
                         onChange={(event) => handleChange("equipmentCode", event.target.value)}
                         slotProps={{ htmlInput: { maxLength: 10 } }}
@@ -235,7 +237,7 @@ const EquipmentEditDialog = ({
                         startIcon={<CloudUploadIcon />}
                         disabled={submitting || isFetchingDetail}
                     >
-                        上傳圖片
+                        {t("equipmentManagement.dialog.edit.uploadImage")}
                         <VisuallyHiddenInput
                             type="file"
                             accept="image/png,image/jpeg,image/jpg,image/webp"
@@ -247,7 +249,7 @@ const EquipmentEditDialog = ({
                         />
                     </Button>
                     <Typography variant="body2" color="text.secondary">
-                        支援上傳 JPG、JPEG、PNG、WEBP，檔案大小上限 10MB。
+                        {t("equipmentManagement.dialog.edit.uploadHint")}
                     </Typography>
                     {uploadError && (
                         <Typography variant="body2" color="error">
@@ -258,7 +260,7 @@ const EquipmentEditDialog = ({
                         <Box
                             component="img"
                             src={form.imagePreviewUrl}
-                            alt="設備圖片縮圖"
+                            alt={t("equipmentManagement.dialog.edit.imageAlt")}
                             sx={{
                                 width: 120,
                                 height: 120,
@@ -282,8 +284,8 @@ const EquipmentEditDialog = ({
                 </Box>
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleClose} disabled={submitting}>取消</Button>
-                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting || isFetchingDetail}>儲存</Button>
+                <Button onClick={handleClose} disabled={submitting}>{t("equipmentManagement.dialog.edit.cancel")}</Button>
+                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting || isFetchingDetail}>{t("equipmentManagement.dialog.edit.submit")}</Button>
             </DialogActions>
         </Dialog>
     );

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Box,
     Button,
@@ -57,10 +58,11 @@ const EquipmentTypeParameterAddDialog = ({
     onClose,
     onSubmit,
     submitting = false,
-    title = "新增設備類型參數",
-    submitText = "新增參數",
+    title = "",
+    submitText = "",
     initialValue = null,
 }: EquipmentTypeParameterAddDialogProps) => {
+    const { t } = useTranslation("basicSettings");
     const [form, setForm] = useState<ParameterFormState>(createEmptyForm());
 
     useEffect(() => {
@@ -139,35 +141,35 @@ const EquipmentTypeParameterAddDialog = ({
     return (
         <Dialog open={dialogOpen} onClose={handleClose} maxWidth="sm" fullWidth>
             <DialogTitle>
-                <TitleText title={title} />
+                <TitleText title={title || t("equipmentTypeManagement.parameterDialog.addTitle")} />
             </DialogTitle>
             <DialogContent sx={{ pt: 2 }}>
                 <Box sx={{ display: "grid", gap: 2, mt: 1 }}>
                     <TranslationsEditor
                         value={form.translations}
                         onChange={(translations) => handleChange("translations", translations)}
-                        displayNameLabel="參數名稱"
-                        descriptionLabel="描述"
+                        displayNameLabel={t("equipmentTypeManagement.parameterDialog.name")}
+                        descriptionLabel={t("equipmentTypeManagement.parameterDialog.description")}
                     />
 
                     <TextField
                         select
                         fullWidth
-                        label="參數類型"
+                        label={t("equipmentTypeManagement.parameterDialog.type")}
                         value={form.paramType}
                         onChange={(event) => handleChange("paramType", Number(event.target.value) as ParamTypeTypes)}
                     >
-                        <MenuItem value={ParamTypeNum.REQUIRED}>必要參數</MenuItem>
-                        <MenuItem value={ParamTypeNum.OPTIONAL}>非必要參數</MenuItem>
-                        <MenuItem value={ParamTypeNum.OUTPUT}>輸出參數</MenuItem>
+                        <MenuItem value={ParamTypeNum.REQUIRED}>{t("equipmentTypeManagement.parameterDialog.paramTypes.required")}</MenuItem>
+                        <MenuItem value={ParamTypeNum.OPTIONAL}>{t("equipmentTypeManagement.parameterDialog.paramTypes.optional")}</MenuItem>
+                        <MenuItem value={ParamTypeNum.OUTPUT}>{t("equipmentTypeManagement.parameterDialog.paramTypes.output")}</MenuItem>
                     </TextField>
 
                     <TextField
                         fullWidth
-                        label="單位"
+                        label={t("equipmentTypeManagement.parameterDialog.unit")}
                         value={form.unitInput}
                         onChange={(event) => handleChange("unitInput", event.target.value)}
-                        placeholder="例如: kW，輸入後請按enter新增"
+                        placeholder={t("equipmentTypeManagement.parameterDialog.unitPlaceholder")}
                         onKeyDown={(event) => {
                             if (event.key !== "Enter") return;
                             event.preventDefault();
@@ -192,8 +194,8 @@ const EquipmentTypeParameterAddDialog = ({
                 </Box>
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleClose} disabled={submitting}>取消</Button>
-                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting}>{submitText}</Button>
+                <Button onClick={handleClose} disabled={submitting}>{t("equipmentTypeManagement.common.cancel")}</Button>
+                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit || submitting}>{submitText || t("equipmentTypeManagement.parameterDialog.addSubmit")}</Button>
             </DialogActions>
         </Dialog>
     );

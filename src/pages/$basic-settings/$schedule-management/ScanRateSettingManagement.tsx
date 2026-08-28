@@ -1,6 +1,7 @@
 import { scheduleTaskService } from "@/api/services/scheduleTaskService"
 import type { ScheduledTaskAddRequest, ScheduledTaskItem, ScheduledTaskUpdateRequest } from "@/api/types/scheduleTask";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import SectionLayout from "@/components/SectionLayout";
 import TitleText from "@/components/TitleText";
 import SearchBar from "@/components/SearchBar";
@@ -15,6 +16,7 @@ import ScheduleEditDialog from "./components/ScheduleEditDialog";
 import ScheduleAddDialog from "./components/ScheduleAddDialog";
 
 const ScanRateSettingManagement = () => {
+    const { t } = useTranslation("basicSettings");
     const [scanRates, setScanRates] = useState<ScheduledTaskItem[]>([])
     const [searchValue, setSearchValue] = useState("")
     const { isSubmitting, setIsSubmitting, isDeleting, setIsDeleting, isLoading, withLoading } = useCrudOperationState()
@@ -141,19 +143,19 @@ const ScanRateSettingManagement = () => {
                     mb: 2,
                 }}
             >
-                <TitleText title="掃描頻率管理" />
+                <TitleText title={t("scanRateManagement.title")} />
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                     <SearchBar
                         value={searchValue}
                         onChange={handleSearchChange}
-                        placeholder="搜尋任務名稱"
+                        placeholder={t("shared.search")}
                         sx={{ width: 280 }}
                     />
                     <Button
                         variant="outlined"
                         onClick={handleOpenCreateDialog}
                     >
-                        + 新增
+                        + {t("shared.add")}
                     </Button>
                 </Box>
             </Box>
